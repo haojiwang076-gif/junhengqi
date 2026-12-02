@@ -1534,10 +1534,28 @@ class AlbumDetailViewModel @Inject constructor(
         ensureAsmrOneLoaded()
     }
 
+    /** 从收藏打开时：asmr.one 上没有这个作品的内容，就自动改用 jp-asmr。只尝试一次。 */
+    @Volatile
+    var fallbackToJapaneseAsmrWhenMissing: Boolean = false
+
+    private fun maybeFallbackToJapaneseAsmr(keyRj: String): Boolean {
+        if (!fallbackToJapaneseAsmrWhenMissing) return false
+        val model = (_uiState.value as? AlbumDetailUiState.Success)?.model ?: return false
+        if (!model.rjCode.trim().equals(keyRj, ignoreCase = true)) return false
+        if (model.resourceSource != AlbumResourceSource.AsmrOne || model.asmrOneTree.isNotEmpty()) {
+            if (model.asmrOneTree.isNotEmpty()) fallbackToJapaneseAsmrWhenMissing = false
+            return false
+        }
+        fallbackToJapaneseAsmrWhenMissing = false
+        viewModelScope.launch { selectResourceSource(AlbumResourceSource.JapaneseAsmr) }
+        return true
+    }
+
     private fun finishAsmrOneLoad(keyRj: String, resolved: Boolean, showFailureMessage: Boolean = false) {
         val updated = (_uiState.value as? AlbumDetailUiState.Success)?.model ?: return
         val updatedKey = updated.rjCode.trim().uppercase()
         if (updatedKey.equals(keyRj, ignoreCase = true)) {
+            if (resolved && maybeFallbackToJapaneseAsmr(keyRj)) return
             if (showFailureMessage && updated.asmrOneTree.isEmpty()) {
                 if (updated.resourceSource == AlbumResourceSource.JapaneseAsmr) {
                     messageManager.showError(appString(R.string.ui_unable_to_load_jp_asmr_tracks_try_again))
@@ -1688,6 +1706,8 @@ class AlbumDetailViewModel @Inject constructor(
                             isLoadingAsmrOne = false
                         )
                     )
+                    if (tree.isEmpty()) maybeFallbackToJapaneseAsmr(updated.rjCode.trim().uppercase())
+                    else fallbackToJapaneseAsmrWhenMissing = false
                     return true
                 }
 

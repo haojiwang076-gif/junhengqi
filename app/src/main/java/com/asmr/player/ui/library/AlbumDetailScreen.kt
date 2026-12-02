@@ -502,6 +502,7 @@ fun AlbumDetailScreen(
     onSearchKeyword: (String) -> Unit = {},
     initialTab: Int? = null,
     initialResourceSource: AlbumResourceSource? = null,
+    fallbackToJapaneseAsmr: Boolean = false,
     playlistsViewModel: PlaylistsViewModel = hiltViewModel(),
     albumGroupsViewModel: AlbumGroupsViewModel = hiltViewModel(),
     settingsViewModel: SettingsViewModel = hiltViewModel(),
@@ -589,6 +590,7 @@ fun AlbumDetailScreen(
         val hasCachedAlbum = viewModel.hasCachedAlbum(albumId, rjCode)
         isInitialRouteReady = hasCachedAlbum
         if (!hasCachedAlbum) withFrameNanos { }
+        if (fallbackToJapaneseAsmr && !hasCachedAlbum) viewModel.fallbackToJapaneseAsmrWhenMissing = true
         viewModel.loadAlbumAndAwait(albumId, rjCode, force = false, initialResourceSource = initialResourceSource)
         viewModel.refreshApplicationLocale()
         isInitialRouteReady = true

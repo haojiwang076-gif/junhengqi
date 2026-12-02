@@ -14,12 +14,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -29,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,6 +48,7 @@ import com.asmr.player.ui.common.LocalMainHeaderPadding
 import com.asmr.player.ui.theme.AsmrTheme
 
 /** 收藏页：显示收藏的整部作品，点开进入作品详情。 */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun FavoriteWorksScreen(
     onOpenWork: (FavoriteWork) -> Unit,
@@ -52,7 +56,12 @@ fun FavoriteWorksScreen(
     modifier: Modifier = Modifier,
 ) {
     val colorScheme = AsmrTheme.colorScheme
-    val works by FavoriteWorksStore.works.collectAsState()
+    val allWorks by FavoriteWorksStore.works.collectAsState()
+    val newestFirst by FavoriteWorksStore.sortNewestFirst.collectAsState()
+    // 按收藏时间排序；时间相同（例如一次同步进来的）保持原有顺序
+    val works = remember(allWorks, newestFirst) {
+        if (newestFirst) allWorks.sortedByDescending { it.addedAt } else allWorks.sortedBy { it.addedAt }
+    }
     val gridState = rememberLazyGridState()
     LaunchedEffect(scrollToTopSignal) {
         if (scrollToTopSignal > 0L) gridState.animateScrollToItem(0)
@@ -82,6 +91,28 @@ fun FavoriteWorksScreen(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        item(key = "sort_header", span = { GridItemSpan(maxLineSpan) }) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    appString(R.string.favorites_sort_by_time),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = colorScheme.textSecondary
+                )
+                FilterChip(
+                    selected = newestFirst,
+                    onClick = { FavoriteWorksStore.setSortNewestFirst(true) },
+                    label = { Text(appString(R.string.favorites_sort_newest)) }
+                )
+                FilterChip(
+                    selected = !newestFirst,
+                    onClick = { FavoriteWorksStore.setSortNewestFirst(false) },
+                    label = { Text(appString(R.string.favorites_sort_oldest)) }
+                )
+            }
+        }
         items(works, key = { it.rj }) { work ->
             Surface(
                 shape = RoundedCornerShape(14.dp),

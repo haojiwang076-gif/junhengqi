@@ -33,6 +33,15 @@ object FavoriteWorksStore {
     private var prefs: SharedPreferences? = null
     private val _works = MutableStateFlow<List<FavoriteWork>>(emptyList())
     val works: StateFlow<List<FavoriteWork>> = _works.asStateFlow()
+    private const val KEY_SORT_NEWEST = "sort_newest_first"
+    private val _sortNewestFirst = MutableStateFlow(true)
+    /** 收藏页排序：true = 收藏时间从新到旧，false = 从旧到新 */
+    val sortNewestFirst: StateFlow<Boolean> = _sortNewestFirst.asStateFlow()
+
+    fun setSortNewestFirst(newestFirst: Boolean) {
+        _sortNewestFirst.value = newestFirst
+        prefs?.edit()?.putBoolean(KEY_SORT_NEWEST, newestFirst)?.apply()
+    }
 
     /** 用户在 App 里点收藏/取消收藏时回调（用于同步到 asmr.one）。 */
     @Volatile
@@ -72,6 +81,7 @@ object FavoriteWorksStore {
         val p = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         prefs = p
         _works.value = decode(p.getString(KEY, null))
+        _sortNewestFirst.value = p.getBoolean(KEY_SORT_NEWEST, true)
     }
 
     fun normalizeRj(rj: String?): String = rj?.trim()?.uppercase().orEmpty()

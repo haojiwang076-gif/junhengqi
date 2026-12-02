@@ -1364,4 +1364,7 @@
     <string name="favorites_work_add">收藏这个作品</string>
     <string name="nav_home_sites">主页</string>
     <string name="favorites_work_no_rj">这个音频没有作品编号（RJ），无法收藏作品</string>
+    <string name="favorites_sort_by_time">收藏时间</string>
+    <string name="favorites_sort_newest">新到旧</string>
+    <string name="favorites_sort_oldest">旧到新</string>
 </resources>

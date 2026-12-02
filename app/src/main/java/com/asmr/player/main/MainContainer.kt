@@ -2296,7 +2296,10 @@ fun MainContainer(
                                                     openAlbumDetailFromSearch(
                                                         albumId = null,
                                                         rj = work.rj,
-                                                        resourceSource = work.sourceName.takeIf { it.isNotBlank() }
+                                                        // asmr.one（或未记录来源）的收藏：先用 asmr.one，没有就自动改用 jp-asmr
+                                                        resourceSource = work.sourceName
+                                                            .takeIf { it == AlbumResourceSource.JapaneseAsmr.name }
+                                                            ?: FAVORITE_ASMR_ONE_THEN_JP
                                                     )
                                                 }
                                             )
@@ -2660,9 +2663,11 @@ fun MainContainer(
                             initialTab = backStackEntry.arguments
                                 ?.getString("initialTab")
                                 .toAlbumDetailInitialTab(),
-                            initialResourceSource = AlbumResourceSource.entries.firstOrNull {
-                                it.name == backStackEntry.arguments?.getString("resourceSource")
+                            initialResourceSource = backStackEntry.arguments?.getString("resourceSource").let { arg ->
+                                if (arg == FAVORITE_ASMR_ONE_THEN_JP) AlbumResourceSource.AsmrOne
+                                else AlbumResourceSource.entries.firstOrNull { it.name == arg }
                             },
+                            fallbackToJapaneseAsmr = backStackEntry.arguments?.getString("resourceSource") == FAVORITE_ASMR_ONE_THEN_JP,
                             onPlayTracks = { album, tracks, startTrack ->
                                 scope.launch {
                                     if (playerViewModel.playTracksPrepared(album, tracks, startTrack)) {
@@ -3448,3 +3453,5 @@ fun MainContainer(
 
 }
 
+/** 收藏页打开作品用：先用 asmr.one，没有内容就自动切到 jp-asmr。 */
+private const val FAVORITE_ASMR_ONE_THEN_JP = "AsmrOneThenJapaneseAsmr"
