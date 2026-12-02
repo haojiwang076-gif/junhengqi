@@ -123,7 +123,7 @@ fun FavoriteWorksScreen(
                         Spacer(Modifier.height(2.dp))
                         Row {
                             Text(
-                                listOf(work.rj, work.cv).filter { it.isNotBlank() }.joinToString(" · "),
+                                listOf(work.rj, com.asmr.player.data.asmrone.AsmrOneAccountRepository.progressLabel(work.progress), work.cv).filter { it.isNotBlank() }.joinToString(" · "),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = colorScheme.textSecondary,
                                 maxLines = 1,

@@ -39,6 +39,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.FormatAlignLeft
 import androidx.compose.material.icons.automirrored.rounded.FormatAlignRight
+import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.CloudSync
@@ -141,6 +142,7 @@ private enum class SettingsSection(
     private val descriptionProvider: () -> String,
     private val iconProvider: () -> ImageVector,
 ) {
+    AsmrOneAccount( { "asmr.one 账号" }, { "登录并同步 asmr.one 上的收藏和进度标记" }, { Icons.Rounded.AccountCircle }),
     LocalLibrary( { appString(R.string.ui_library) }, { appString(R.string.ui_manage_scan_directories_refresh_local_content_and_synchronize) }, { Icons.Rounded.Folder }),
     BlockedKeywords( { appString(R.string.ui_blocked_keywords) }, { appString(R.string.ui_filter_keywords_you_don_t_want_to_see) }, { Icons.Rounded.Block }),
     Appearance( { appString(R.string.ui_appearance) }, { appString(R.string.ui_adjust_theme_theme_color_and_playback_page_background) }, { Icons.Rounded.Palette }),
@@ -1263,6 +1265,14 @@ fun SettingsScreen(
                         )
                     }
                 }
+                }
+
+                if (currentSection == SettingsSection.AsmrOneAccount) {
+                    item(key = "group:asmr_one_account") {
+                        SettingsDetailCard {
+                            AsmrOneAccountSection()
+                        }
+                    }
                 }
 
                 if (currentSection == SettingsSection.AppCache) {

@@ -44,10 +44,14 @@ class AsmrApp : Application(), ImageLoaderFactory, Configuration.Provider {
     @Inject
     lateinit var messageManager: MessageManager
 
+    @Inject
+    lateinit var asmrOneAccountRepository: com.asmr.player.data.asmrone.AsmrOneAccountRepository
+
     override fun onCreate() {
         com.asmr.player.i18n.AppLanguage.initialize(this)
         com.asmr.player.data.favorites.FavoriteWorksStore.init(this)
         super.onCreate()
+        asmrOneAccountRepository.start()
         appCacheManager.start()
         runCatching { PDFBoxResourceLoader.init(applicationContext) }
         applicationScope.launch {

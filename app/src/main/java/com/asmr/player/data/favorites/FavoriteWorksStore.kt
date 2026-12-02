@@ -18,6 +18,8 @@ data class FavoriteWork(
     /** 来源：AsmrOne / JapaneseAsmr，打开详情时使用 */
     val sourceName: String = "",
     val addedAt: Long = 0L,
+    /** asmr.one 上的进度标记：marked/listening/listened/replay/postponed，本地收藏为空 */
+    val progress: String = "",
 )
 
 /**
@@ -31,6 +33,39 @@ object FavoriteWorksStore {
     private var prefs: SharedPreferences? = null
     private val _works = MutableStateFlow<List<FavoriteWork>>(emptyList())
     val works: StateFlow<List<FavoriteWork>> = _works.asStateFlow()
+
+    /** 用户在 App 里点收藏/取消收藏时回调（用于同步到 asmr.one）。 */
+    @Volatile
+    var onUserToggled: ((FavoriteWork, Boolean) -> Unit)? = null
+
+    /** 合并从 asmr.one 拉下来的作品：没收藏的加进来，已收藏的补全信息和进度。返回新加入的数量。 */
+    fun mergeRemote(remote: List<FavoriteWork>): Int {
+        if (remote.isEmpty()) return 0
+        val current = _works.value.toMutableList()
+        var added = 0
+        val newOnes = mutableListOf<FavoriteWork>()
+        for (work in remote) {
+            val key = normalizeRj(work.rj)
+            if (key.isBlank()) continue
+            val index = current.indexOfFirst { it.rj == key }
+            if (index < 0) {
+                newOnes += work.copy(rj = key, title = cleanTitle(work.title), coverUrl = cleanCover(work.coverUrl))
+                added++
+            } else {
+                val old = current[index]
+                current[index] = old.copy(
+                    title = cleanTitle(old.title).ifBlank { cleanTitle(work.title) },
+                    cv = old.cv.ifBlank { work.cv },
+                    circle = old.circle.ifBlank { work.circle },
+                    coverUrl = cleanCover(old.coverUrl).ifBlank { cleanCover(work.coverUrl) },
+                    sourceName = old.sourceName.ifBlank { work.sourceName },
+                    progress = work.progress.ifBlank { old.progress },
+                )
+            }
+        }
+        save(newOnes + current)
+        return added
+    }
 
     fun init(context: Context) {
         if (prefs != null) return
@@ -71,7 +106,9 @@ object FavoriteWorksStore {
             ) + current
         }
         save(next)
-        return next.any { it.rj == key }
+        val nowFavorite = next.any { it.rj == key }
+        runCatching { onUserToggled?.invoke(next.firstOrNull { it.rj == key } ?: work.copy(rj = key), nowFavorite) }
+        return nowFavorite
     }
 
     /** 用详情页加载到的信息补全已收藏作品里缺的标题/封面/声优/社团（不改变收藏状态和来源）。 */
@@ -93,7 +130,9 @@ object FavoriteWorksStore {
 
     fun remove(rj: String) {
         val key = normalizeRj(rj)
+        val removed = _works.value.firstOrNull { it.rj == key } ?: return
         save(_works.value.filterNot { it.rj == key })
+        runCatching { onUserToggled?.invoke(removed, false) }
     }
 
     private fun save(list: List<FavoriteWork>) {
@@ -116,6 +155,7 @@ object FavoriteWorksStore {
                     coverUrl = it.coverUrl ?: "",
                     sourceName = it.sourceName ?: "",
                     addedAt = it.addedAt,
+                    progress = it.progress ?: "",
                 )
             }
         }.getOrDefault(emptyList())
