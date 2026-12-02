@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <declare-styleable name="TagsView">
-        <attr name="tagBackground" format="reference|color" />
-        <attr name="tags" format="string" />
-    </declare-styleable>
-</resources>
