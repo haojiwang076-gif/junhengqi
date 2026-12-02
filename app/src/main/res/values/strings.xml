@@ -1363,5 +1363,5 @@
     <string name="favorites_work_remove">Remove from favorites</string>
     <string name="favorites_work_add">Add work to favorites</string>
     <string name="nav_home_sites">Home</string>
-    <string name="favorites_work_no_rj">This track has no work ID (RJ), so the work can't be saved</string>
+    <string name="favorites_work_no_rj">This track has no work ID (RJ), so the work cannot be saved</string>
 </resources>
