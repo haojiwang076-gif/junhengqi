@@ -3285,6 +3285,7 @@ private fun AlbumHeader(
             }
         }
 
+        AlbumFavoriteWorkButton(album = album)
         AlbumHeaderActionBar(
             groupState = when {
                 showDlsitePlayLossless -> AlbumHeaderButtonGroupState.Lossless
@@ -4023,5 +4024,49 @@ internal data class PlaylistAddTarget(
             val leaf = flattenAsmrOneTracksForUi(tree).firstOrNull { it.relativePath == relativePath } ?: return null
             return fromTrack(album, leaf.toTrack())
         }
+    }
+}
+
+/** 收藏整部作品（不是单个音频）。 */
+@Composable
+private fun AlbumFavoriteWorkButton(album: Album) {
+    val rj = com.asmr.player.data.favorites.FavoriteWorksStore.normalizeRj(album.rjCode.ifBlank { album.workId })
+    if (rj.isBlank()) return
+    val works by com.asmr.player.data.favorites.FavoriteWorksStore.works.collectAsState()
+    val isFavorite = works.any { it.rj == rj }
+    val colorScheme = AsmrTheme.colorScheme
+    androidx.compose.material3.OutlinedButton(
+        onClick = {
+            com.asmr.player.data.favorites.FavoriteWorksStore.toggle(
+                com.asmr.player.data.favorites.FavoriteWork(
+                    rj = rj,
+                    title = album.title,
+                    cv = album.cv,
+                    circle = album.circle,
+                    coverUrl = album.coverUrl,
+                    sourceName = album.collectedSourceName.orEmpty(),
+                    addedAt = System.currentTimeMillis()
+                )
+            )
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 8.dp),
+        shape = RoundedCornerShape(15.dp),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            colorScheme.primary.copy(alpha = if (isFavorite) 0.8f else 0.4f)
+        )
+    ) {
+        Icon(
+            if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+            contentDescription = null,
+            tint = colorScheme.primary
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            if (isFavorite) appString(R.string.favorites_work_remove) else appString(R.string.favorites_work_add),
+            color = colorScheme.primary
+        )
     }
 }

@@ -1355,4 +1355,13 @@
     <string name="peq_delete">删除频段</string>
     <string name="peq_curve_legend">实线：左 / 虚线：右</string>
     <string name="peq_title">参数均衡（点曲线上的圆点或频段卡片展开编辑）</string>
+    <string name="home_choose_site_title">选择要进入的网站</string>
+    <string name="home_choose_site_subtitle">选好后直接显示该网站的作品列表，随时可以回到主页切换。</string>
+    <string name="home_site_asmr_one_desc">浏览并在线播放 asmr.one 的作品</string>
+    <string name="home_site_jp_asmr_desc">浏览并在线播放 jp-asmr 的作品</string>
+    <string name="favorites_works_empty">还没有收藏作品，在作品页点爱心即可收藏整个作品。</string>
+    <string name="favorites_work_remove">取消收藏</string>
+    <string name="favorites_work_add">收藏这个作品</string>
+    <string name="nav_home_sites">主页</string>
+    <string name="favorites_work_no_rj">这个音频没有作品编号（RJ），无法收藏作品</string>
 </resources>

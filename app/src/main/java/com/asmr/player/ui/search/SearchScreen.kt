@@ -556,9 +556,8 @@ private fun SearchScreenContent(
 
     fun submitSearch() {
         if (searchSubmitLocked) return
+        // 关键词为空时直接列出当前网站的全部作品。
         val nextKeyword = keyword.trim()
-            .ifBlank { hotKeywordCarouselItem.keyword.orEmpty() }
-        if (nextKeyword.isBlank()) return
         keyboardController?.hide()
         val accepted = viewModel.search(nextKeyword)
         if (!accepted) return
@@ -1385,9 +1384,10 @@ private fun SearchScreenContent(
                     modifier = Modifier.align(Alignment.TopCenter).padding(top = LocalMainHeaderPadding.current),
                     keyword = localizedKeywords[keyword] ?: keyword,
                     onKeywordChange = { keyword = it },
-                    placeholder = hotKeywordCarouselItem.placeholder,
-                    searchFieldReadOnly = true,
-                    onSearchFieldClick = { onOpenSearchAssist(currentSearchAssistRequest()) },
+                    placeholder = DefaultSearchPlaceholder,
+                    // 直接在列表页输入并搜索，不再跳转到搜索历史/热门推荐页。
+                    searchFieldReadOnly = false,
+                    onSearchFieldClick = null,
                     selectedFilter = selectedFilter,
                     selectedOrder = selectedOrder,
                     selectedCollectedSort = selectedCollectedSort,

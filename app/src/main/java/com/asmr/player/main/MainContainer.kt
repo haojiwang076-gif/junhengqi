@@ -1,5 +1,6 @@
 package com.asmr.player
 
+import com.asmr.player.domain.model.CollectedSearchSource
 import com.asmr.player.i18n.appString
 import com.asmr.player.R
 
@@ -1282,6 +1283,24 @@ fun MainContainer(
         openPrimaryRoute(Routes.Search)
     }
 
+    /** 首页选择网站后，直接打开该网站的全部作品列表。 */
+    fun openCollectedSite(source: CollectedSearchSource) {
+        val request = SearchAssistSearchRequest(keyword = "", collectedOnly = true, collectedSourceName = source.name)
+        submittedSearchKeyword = request.keyword
+        submittedSearchOrderName = request.orderName
+        submittedSearchPurchasedOnly = false
+        submittedSearchPresaleOnly = false
+        submittedSearchChineseTranslatedOnly = false
+        submittedSearchCollectedOnly = true
+        submittedSearchCollectedSourceName = request.collectedSourceName
+        submittedSearchHasSubtitle = false
+        submittedSearchAllAges = false
+        submittedSearchCollectedSortName = request.collectedSortName
+        submittedSearchLocale = request.locale
+        submittedSearchSignal = System.currentTimeMillis()
+        openPrimaryRoute(Routes.Search)
+    }
+
     fun handleAutomaticInstallResult(result: AppUpdateInstallResult, apkPath: String) {
         when (result) {
             AppUpdateInstallResult.Started -> {
@@ -1691,7 +1710,7 @@ fun MainContainer(
                                 } else ""
                                 val appName = stringResource(R.string.app_name)
                                 val titleText = when {
-                                    resolvedTitleRoute == "library" -> appString(R.string.ui_library)
+                                    resolvedTitleRoute == "library" -> appString(R.string.nav_home_sites)
                                     resolvedTitleRoute == "library_filter" -> appString(R.string.ui_filter)
                                     resolvedTitleRoute == "search" -> appString(R.string.ui_search)
                                     resolvedTitleRoute == Routes.SearchAssist -> appString(R.string.ui_search)
@@ -1815,7 +1834,7 @@ fun MainContainer(
                                             }
                                         }
                                     }
-                                    if (headerActionRoute == "library") {
+                                    if (false && headerActionRoute == "library") {
                                         val viewMode by libraryViewModel.libraryViewMode.collectAsStateWithLifecycle()
                                         if (viewMode != null) {
                                             var viewMenuExpanded by remember { mutableStateOf(false) }
@@ -2103,35 +2122,9 @@ fun MainContainer(
                                             PrimaryPagePreloadEffect(primaryPagePreloadState, route, primaryRouteWarming) {
                                                 initialLibraryContentReady.await()
                                             }
-                                            LibraryScreen(
-                                                windowSizeClass = windowSizeClass,
-                                                isActive = primaryRouteActive,
-                                                isDataActive = primaryRouteDataActive,
-                                                scrollToTopSignal = libraryScrollToTopSignal,
-                                                onInitialContentReady = { initialLibraryContentReady.complete(Unit) },
-                                                onAlbumClick = { album ->
-                                                    AlbumCoverHintStore.recordLocalAlbum(album)
-                                                    navigator.openAlbumDetail(
-                                                        albumId = album.id,
-                                                        rj = null
-                                                    )
-                                                },
-                                                onPlayTracks = { album, tracks, startTrack ->
-                                                    scope.launch {
-                                                        if (playerViewModel.playTracksPrepared(album, tracks, startTrack)) {
-                                                            requestMiniPlayerPlayFeedback()
-                                                        }
-                                                    }
-                                                },
-                                                onOpenPlaylistPicker = { item ->
-                                                    albumBatchPlaylistPickerRequest = BatchPlaylistPickerRequest(listOf(item))
-                                                },
-                                                onOpenGroupPicker = { albumId ->
-                                                    libraryGroupPickerAlbumId = albumId
-                                                },
-                                                onOpenFilterScreen = { navController.navigateSingleTop("library_filter") },
-                                                onSearchKeyword = ::submitMetaSearchKeyword,
-                                                viewModel = libraryViewModel
+                                            LaunchedEffect(Unit) { initialLibraryContentReady.complete(Unit) }
+                                            com.asmr.player.ui.home.SiteChooserScreen(
+                                                onChooseSite = { source -> openCollectedSite(source) }
                                             )
                                         }
 
@@ -2240,34 +2233,16 @@ fun MainContainer(
                                         }
 
                                         "playlist_system/favorites" -> {
-                                            val playlistsViewModel: PlaylistsViewModel = hiltViewModel(activityViewModelStoreOwner)
-                                            val playlistDetailViewModel: com.asmr.player.ui.playlists.PlaylistDetailViewModel =
-                                                hiltViewModel(activityViewModelStoreOwner)
-                                            PrimaryPagePreloadEffect(primaryPagePreloadState, route, primaryRouteWarming) {
-                                                playlistsViewModel.awaitInitialContent()
-                                                playlistDetailViewModel.awaitInitialContent()
-                                            }
-                                            SystemPlaylistScreen(
-                                                windowSizeClass = windowSizeClass,
-                                                isActive = primaryRouteActive,
-                                                isDataActive = primaryRouteDataActive,
+                                            // 收藏页：收藏的是整部作品，点开进入作品详情。
+                                            com.asmr.player.ui.favorites.FavoriteWorksScreen(
                                                 scrollToTopSignal = favoritesScrollToTopSignal,
-                                                playback = playerViewModel.playlistPlayback,
-                                                onResumeAll = { items, startItem, positionMs ->
-                                                    playerViewModel.resumePlaylistItems(items, startItem, positionMs)
-                                                    if (startItem.isVideoPlaybackItem()) openNowPlaying()
-                                                    else requestMiniPlayerPlayFeedback()
-                                                },
-                                                onPlayAll = { items, startItem ->
-                                                    playerViewModel.playPlaylistItems(items, startItem)
-                                                    if (startItem.isVideoPlaybackItem()) {
-                                                        openNowPlaying()
-                                                    } else {
-                                                        requestMiniPlayerPlayFeedback()
-                                                    }
-                                                },
-                                                viewModel = playlistsViewModel,
-                                                playlistDetailViewModel = playlistDetailViewModel,
+                                                onOpenWork = { work ->
+                                                    openAlbumDetailFromSearch(
+                                                        albumId = null,
+                                                        rj = work.rj,
+                                                        resourceSource = work.sourceName.takeIf { it.isNotBlank() }
+                                                    )
+                                                }
                                             )
                                         }
 

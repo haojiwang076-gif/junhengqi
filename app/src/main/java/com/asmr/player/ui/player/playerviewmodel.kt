@@ -316,28 +316,34 @@ class PlayerViewModel @Inject constructor(
         }
     }
 
-    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-    val isFavorite: StateFlow<Boolean> = playback
-        .map { it.currentMediaItem?.mediaId }
-        .flatMapLatest { mediaId ->
-            if (mediaId == null) kotlinx.coroutines.flow.flowOf(false)
-            else playlistRepository.observeIsFavorite(mediaId)
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+    // 收藏的是整部作品：用当前音频所属作品的 RJ 号判断/切换。
+    val isFavorite: StateFlow<Boolean> = combine(
+        playback.map { it.currentMediaItem?.mediaMetadata?.extras?.getString("rj_code") },
+        com.asmr.player.data.favorites.FavoriteWorksStore.works
+    ) { rj, works ->
+        val key = com.asmr.player.data.favorites.FavoriteWorksStore.normalizeRj(rj)
+        key.isNotBlank() && works.any { it.rj == key }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     fun toggleFavorite() {
         val item = playback.value.currentMediaItem ?: return
-        val mediaId = item.mediaId
-        viewModelScope.launch {
-            val favId = playlistRepository.getOrCreateFavoritesPlaylistId()
-            if (isFavorite.value) {
-                playlistRepository.removeItemFromPlaylist(favId, mediaId)
-                messageManager.showInfo(appString(R.string.ui_canceled_favorites))
-            } else {
-                playlistRepository.addItemToPlaylist(favId, item)
-                messageManager.showSuccess(appString(R.string.ui_added_to_my_favorites))
-            }
+        val meta = item.mediaMetadata
+        val rj = com.asmr.player.data.favorites.FavoriteWorksStore.normalizeRj(meta.extras?.getString("rj_code"))
+        if (rj.isBlank()) {
+            messageManager.showInfo(appString(R.string.favorites_work_no_rj))
+            return
         }
+        val nowFavorite = com.asmr.player.data.favorites.FavoriteWorksStore.toggle(
+            com.asmr.player.data.favorites.FavoriteWork(
+                rj = rj,
+                title = (meta.albumTitle ?: meta.title)?.toString().orEmpty(),
+                cv = (meta.albumArtist ?: meta.artist)?.toString().orEmpty(),
+                coverUrl = meta.artworkUri?.toString().orEmpty(),
+                sourceName = meta.extras?.getString("collected_source_name").orEmpty()
+            )
+        )
+        if (nowFavorite) messageManager.showSuccess(appString(R.string.ui_added_to_my_favorites))
+        else messageManager.showInfo(appString(R.string.ui_canceled_favorites))
     }
 
     fun setAppVolumePercent(percent: Int) {

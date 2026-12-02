@@ -46,6 +46,7 @@ class AsmrApp : Application(), ImageLoaderFactory, Configuration.Provider {
 
     override fun onCreate() {
         com.asmr.player.i18n.AppLanguage.initialize(this)
+        com.asmr.player.data.favorites.FavoriteWorksStore.init(this)
         super.onCreate()
         appCacheManager.start()
         runCatching { PDFBoxResourceLoader.init(applicationContext) }

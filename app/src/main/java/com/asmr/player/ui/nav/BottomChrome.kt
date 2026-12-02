@@ -216,7 +216,7 @@ private fun bottomChromeMetrics(largeLayout: Boolean): BottomChromeMetrics =
     }
 
 fun bottomChromeNavItems(): List<BottomChromeNavItem> = listOf(
-    BottomChromeNavItem(Icons.Rounded.Home, appString(R.string.ui_library), Routes.Library),
+    BottomChromeNavItem(Icons.Rounded.Home, appString(R.string.nav_home_sites), Routes.Library),
     BottomChromeNavItem(Icons.Rounded.Search, appString(R.string.ui_search), Routes.Search),
     BottomChromeNavItem(Icons.Rounded.Whatshot, appString(R.string.ui_popular), Routes.HotListening),
     BottomChromeNavItem(Icons.Rounded.Favorite, appString(R.string.ui_favorites), "playlist_system/favorites"),
