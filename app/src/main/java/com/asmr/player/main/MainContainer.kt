@@ -2284,6 +2284,15 @@ fun MainContainer(
                                             com.asmr.player.ui.favorites.FavoriteWorksScreen(
                                                 scrollToTopSignal = favoritesScrollToTopSignal,
                                                 onOpenWork = { work ->
+                                                    // 先把收藏时保存的标题、封面等交给详情页，jp-asmr 作品详情页靠它显示封面和标题。
+                                                    AlbumCoverHintStore.record(
+                                                        albumId = null,
+                                                        rjCode = work.rj,
+                                                        title = work.title.takeIf { it.isNotBlank() },
+                                                        circle = work.circle.takeIf { it.isNotBlank() },
+                                                        cv = work.cv.takeIf { it.isNotBlank() },
+                                                        coverUrl = work.coverUrl.takeIf { it.isNotBlank() }
+                                                    )
                                                     openAlbumDetailFromSearch(
                                                         albumId = null,
                                                         rj = work.rj,

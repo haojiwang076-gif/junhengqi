@@ -4036,6 +4036,11 @@ private fun AlbumFavoriteWorkButton(album: Album, resourceSourceName: String) {
     if (rj.isBlank()) return
     val works by com.asmr.player.data.favorites.FavoriteWorksStore.works.collectAsState()
     val isFavorite = works.any { it.rj == rj }
+    LaunchedEffect(isFavorite, rj, album.title, album.coverUrl, album.cv, album.circle) {
+        if (isFavorite) {
+            com.asmr.player.data.favorites.FavoriteWorksStore.fillMissing(rj, album.title, album.cv, album.circle, album.coverUrl)
+        }
+    }
     val colorScheme = AsmrTheme.colorScheme
     androidx.compose.material3.OutlinedButton(
         onClick = {

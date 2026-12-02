@@ -41,6 +41,13 @@ object FavoriteWorksStore {
 
     fun normalizeRj(rj: String?): String = rj?.trim()?.uppercase().orEmpty()
 
+    /** 详情页加载前的占位标题（"专辑"/"Album"）不能当作作品标题保存。 */
+    private fun cleanTitle(title: String?): String =
+        title?.trim().orEmpty().takeUnless { it in setOf("专辑", "Album") }.orEmpty()
+
+    private fun cleanCover(url: String?): String =
+        url?.trim().orEmpty().takeIf { it.startsWith("http", ignoreCase = true) }.orEmpty()
+
     fun isFavorite(rj: String?): Boolean {
         val key = normalizeRj(rj)
         return key.isNotBlank() && _works.value.any { it.rj == key }
@@ -54,10 +61,34 @@ object FavoriteWorksStore {
         val next = if (current.any { it.rj == key }) {
             current.filterNot { it.rj == key }
         } else {
-            listOf(work.copy(rj = key, addedAt = System.currentTimeMillis())) + current
+            listOf(
+                work.copy(
+                    rj = key,
+                    title = cleanTitle(work.title),
+                    coverUrl = cleanCover(work.coverUrl),
+                    addedAt = System.currentTimeMillis()
+                )
+            ) + current
         }
         save(next)
         return next.any { it.rj == key }
+    }
+
+    /** 用详情页加载到的信息补全已收藏作品里缺的标题/封面/声优/社团（不改变收藏状态和来源）。 */
+    fun fillMissing(rj: String, title: String, cv: String, circle: String, coverUrl: String) {
+        val key = normalizeRj(rj)
+        val current = _works.value
+        val index = current.indexOfFirst { it.rj == key }
+        if (index < 0) return
+        val old = current[index]
+        val updated = old.copy(
+            title = cleanTitle(old.title).ifBlank { cleanTitle(title) },
+            cv = old.cv.ifBlank { cv },
+            circle = old.circle.ifBlank { circle },
+            coverUrl = cleanCover(old.coverUrl).ifBlank { cleanCover(coverUrl) },
+        )
+        if (updated == old) return
+        save(current.toMutableList().also { it[index] = updated })
     }
 
     fun remove(rj: String) {
