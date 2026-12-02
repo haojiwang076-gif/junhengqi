@@ -23,6 +23,27 @@ jobs:
           java-version: 17
           cache: gradle
 
+      # 用缓存保存签名用的 debug keystore，保证每次编译的签名一致，覆盖安装不用先卸载
+      - name: Restore signing keystore
+        uses: actions/cache@v4
+        with:
+          path: ~/.config/.android/debug.keystore
+          key: asmreq-debug-keystore-v1
+
+      - name: Create signing keystore if missing
+        shell: bash
+        run: |
+          set -euo pipefail
+          ks="$HOME/.config/.android/debug.keystore"
+          if [ ! -f "$ks" ]; then
+            mkdir -p "$(dirname "$ks")"
+            keytool -genkeypair -keystore "$ks" -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          mkdir -p "$HOME/.android"
+          cp "$ks" "$HOME/.android/debug.keystore"
+
       - name: Build APK
         shell: bash
         run: |
