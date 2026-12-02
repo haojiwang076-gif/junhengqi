@@ -4,38 +4,41 @@ import androidx.media3.common.C
 import androidx.media3.common.audio.AudioProcessor.AudioFormat
 import androidx.media3.common.audio.BaseAudioProcessor
 import androidx.media3.common.util.UnstableApi
+import com.asmr.player.data.settings.Biquad
+import com.asmr.player.data.settings.ParametricChannel
+import com.asmr.player.data.settings.ParametricEq
+import com.asmr.player.data.settings.ParametricEqBand
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.ln
 import kotlin.math.pow
-import kotlin.math.sin
-import kotlin.math.sinh
 
+/**
+ * 参数均衡处理器（类名沿用旧的图示均衡，方便注入处不用改）。
+ *
+ * 每个频段可设类型（峰值/低架/高架/低切/高切/陷波/带通/全通）、频率、增益、Q、斜率和作用声道，
+ * 外加前级增益。滤波器按 RBJ Audio EQ Cookbook 设计，用 Transposed Direct Form II 双精度计算。
+ */
 @UnstableApi
 class GraphicEqualizerAudioProcessor : BaseAudioProcessor(), RuntimeAudioProcessor {
 
-    companion object {
-        private val BandCentersHz = floatArrayOf(31f, 62f, 125f, 250f, 500f, 1000f, 2000f, 4000f, 8000f, 16000f)
-        private const val BandwidthOctaves = 1f
-        private const val FlatThresholdDb = 0.01f
-        private const val MinCenterHz = 10f
-    }
+    private class Section(val coefficients: Biquad, val channelMask: Int)
 
     private val lock = Any()
 
     private var passthrough = false
-    private var activeFilters: Array<BiquadCoefficients> = emptyArray()
-    private var state1: Array<FloatArray> = emptyArray()
-    private var state2: Array<FloatArray> = emptyArray()
+    private var activeSections: Array<Section> = emptyArray()
+    private var activePreampGain = 1.0
+    private var state1: Array<DoubleArray> = emptyArray()
+    private var state2: Array<DoubleArray> = emptyArray()
     private var activeChannelCount = 0
     private var activeSampleRate = 0
 
     private var pendingEnabled = false
-    private var pendingLevels = IntArray(BandCentersHz.size)
+    private var pendingBands: List<ParametricEqBand> = emptyList()
+    private var pendingPreampDb = 0f
     private var settingsDirty = true
+
     @Volatile
     private var runtimeActive = false
 
@@ -49,11 +52,18 @@ class GraphicEqualizerAudioProcessor : BaseAudioProcessor(), RuntimeAudioProcess
         }
     }
 
+    /** 兼容旧接口：10 段图示均衡增益（0.01 dB）。 */
     fun setBandLevels(levels: List<Int>) {
-        val normalized = IntArray(BandCentersHz.size) { index -> levels.getOrNull(index) ?: 0 }
+        setParametric(ParametricEq.fromLegacyLevels(levels), pendingPreampDb)
+    }
+
+    fun setParametric(bands: List<ParametricEqBand>, preampDb: Float) {
+        val normalized = bands.take(ParametricEq.MAX_BANDS).map { it.sanitized() }
+        val preamp = preampDb.coerceIn(ParametricEq.MIN_PREAMP_DB, ParametricEq.MAX_PREAMP_DB)
         synchronized(lock) {
-            if (!pendingLevels.contentEquals(normalized)) {
-                pendingLevels = normalized
+            if (pendingBands != normalized || pendingPreampDb != preamp) {
+                pendingBands = normalized
+                pendingPreampDb = preamp
                 settingsDirty = true
                 updateRuntimeActiveLocked()
             }
@@ -80,7 +90,7 @@ class GraphicEqualizerAudioProcessor : BaseAudioProcessor(), RuntimeAudioProcess
 
     override fun onReset() {
         passthrough = false
-        activeFilters = emptyArray()
+        activeSections = emptyArray()
         state1 = emptyArray()
         state2 = emptyArray()
         activeChannelCount = 0
@@ -92,19 +102,23 @@ class GraphicEqualizerAudioProcessor : BaseAudioProcessor(), RuntimeAudioProcess
     }
 
     private fun updateRuntimeActiveLocked() {
-        runtimeActive = !passthrough && pendingEnabled && pendingLevels.any { it != 0 }
+        runtimeActive = !passthrough && pendingEnabled && (
+            abs(pendingPreampDb) > 0.01f || pendingBands.any { band ->
+                band.enabled && (!band.filterType.usesGain || abs(band.gainDb) > 0.01f)
+            }
+        )
     }
 
     override fun queueInput(inputBuffer: ByteBuffer) {
         if (!inputBuffer.hasRemaining()) return
 
-        rebuildFiltersIfNeeded(force = false)
+        rebuildFiltersIfNeeded()
 
         val count = inputBuffer.remaining()
         val outputBuffer = replaceOutputBuffer(count)
         outputBuffer.order(ByteOrder.LITTLE_ENDIAN)
 
-        if (passthrough || activeFilters.isEmpty()) {
+        if (passthrough || (activeSections.isEmpty() && activePreampGain == 1.0)) {
             outputBuffer.put(inputBuffer)
             outputBuffer.flip()
             return
@@ -117,16 +131,16 @@ class GraphicEqualizerAudioProcessor : BaseAudioProcessor(), RuntimeAudioProcess
         if (encoding == C.ENCODING_PCM_FLOAT) {
             while (inputBuffer.remaining() >= channelCount * 4) {
                 for (channel in 0 until channelCount) {
-                    val sample = processSample(inputBuffer.float, channel).coerceIn(-1f, 1f)
-                    outputBuffer.putFloat(sample)
+                    val sample = processSample(inputBuffer.float.toDouble(), channel)
+                    outputBuffer.putFloat(sample.coerceIn(-1.0, 1.0).toFloat())
                 }
             }
         } else {
             while (inputBuffer.remaining() >= channelCount * 2) {
                 for (channel in 0 until channelCount) {
-                    val input = inputBuffer.short / 32768f
-                    val sample = processSample(input, channel).coerceIn(-1f, 1f)
-                    val output = (sample * 32767f)
+                    val input = inputBuffer.short / 32768.0
+                    val sample = processSample(input, channel).coerceIn(-1.0, 1.0)
+                    val output = (sample * 32767.0)
                         .toInt()
                         .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
                         .toShort()
@@ -141,85 +155,69 @@ class GraphicEqualizerAudioProcessor : BaseAudioProcessor(), RuntimeAudioProcess
         outputBuffer.flip()
     }
 
-    private fun rebuildFiltersIfNeeded(force: Boolean) {
+    private fun rebuildFiltersIfNeeded() {
         val sampleRate = inputAudioFormat.sampleRate
         val channelCount = inputAudioFormat.channelCount
 
         val enabled: Boolean
-        val levels: IntArray
+        val bands: List<ParametricEqBand>
+        val preampDb: Float
         synchronized(lock) {
-            if (!force && !settingsDirty && sampleRate == activeSampleRate && channelCount == activeChannelCount) {
+            if (!settingsDirty && sampleRate == activeSampleRate && channelCount == activeChannelCount) {
                 return
             }
             enabled = pendingEnabled
-            levels = pendingLevels.copyOf()
+            bands = pendingBands
+            preampDb = pendingPreampDb
             settingsDirty = false
         }
 
+        val formatChanged = sampleRate != activeSampleRate || channelCount != activeChannelCount
         activeSampleRate = sampleRate
         activeChannelCount = channelCount
 
         if (passthrough || !enabled || sampleRate <= 0 || channelCount <= 0) {
-            activeFilters = emptyArray()
-            clearFilterState()
+            activeSections = emptyArray()
+            activePreampGain = 1.0
+            state1 = emptyArray()
+            state2 = emptyArray()
             return
         }
 
-        val filters = ArrayList<BiquadCoefficients>(BandCentersHz.size)
-        for (index in levels.indices) {
-            val gainDb = levels[index] / 100f
-            if (abs(gainDb) < FlatThresholdDb) continue
-            filters += buildPeakingFilter(
-                centerHz = BandCentersHz[index],
-                gainDb = gainDb,
-                sampleRate = sampleRate
-            )
+        val sections = ArrayList<Section>()
+        for (band in bands) {
+            if (!band.enabled) continue
+            val mask = when (band.channelTarget) {
+                ParametricChannel.Both -> ALL_CHANNELS
+                ParametricChannel.Left -> 1
+                ParametricChannel.Right -> if (channelCount >= 2) 2 else 0
+            }
+            if (mask == 0) continue
+            ParametricEq.design(band, sampleRate).forEach { sections += Section(it, mask) }
         }
 
-        activeFilters = filters.toTypedArray()
-        state1 = Array(activeFilters.size) { FloatArray(channelCount) }
-        state2 = Array(activeFilters.size) { FloatArray(channelCount) }
+        val previousCount = activeSections.size
+        activeSections = sections.toTypedArray()
+        activePreampGain = 10.0.pow(preampDb / 20.0)
+        // 结构没变时保留滤波器状态，拖动参数时不会有爆音
+        if (formatChanged || previousCount != activeSections.size || state1.firstOrNull()?.size != channelCount) {
+            state1 = Array(activeSections.size) { DoubleArray(channelCount) }
+            state2 = Array(activeSections.size) { DoubleArray(channelCount) }
+        }
     }
 
-    private fun buildPeakingFilter(centerHz: Float, gainDb: Float, sampleRate: Int): BiquadCoefficients {
-        if (sampleRate <= 0) return BiquadCoefficients.Identity
-
-        val safeCenterHz = centerHz
-            .coerceAtLeast(MinCenterHz)
-            .coerceAtMost(sampleRate * 0.45f)
-        val omega = (2.0 * PI * safeCenterHz / sampleRate).toFloat()
-        val sinOmega = sin(omega)
-        if (abs(sinOmega) < 1e-6f) return BiquadCoefficients.Identity
-
-        val alpha = (sinOmega * sinh((ln(2.0) / 2.0) * BandwidthOctaves * omega / sinOmega)).toFloat()
-        val gain = 10.0.pow(gainDb / 40.0).toFloat()
-        val cosOmega = cos(omega)
-
-        val b0 = 1f + alpha * gain
-        val b1 = -2f * cosOmega
-        val b2 = 1f - alpha * gain
-        val a0 = 1f + alpha / gain
-        val a1 = -2f * cosOmega
-        val a2 = 1f - alpha / gain
-
-        if (abs(a0) < 1e-6f) return BiquadCoefficients.Identity
-
-        return BiquadCoefficients(
-            b0 = b0 / a0,
-            b1 = b1 / a0,
-            b2 = b2 / a0,
-            a1 = a1 / a0,
-            a2 = a2 / a0
-        )
-    }
-
-    private fun processSample(sample: Float, channel: Int): Float {
-        var output = sample
-        for (index in activeFilters.indices) {
-            val coefficients = activeFilters[index]
-            val next = coefficients.b0 * output + state1[index][channel]
-            state1[index][channel] = coefficients.b1 * output - coefficients.a1 * next + state2[index][channel]
-            state2[index][channel] = coefficients.b2 * output - coefficients.a2 * next
+    private fun processSample(sample: Double, channel: Int): Double {
+        var output = sample * activePreampGain
+        val bit = if (channel < 30) 1 shl channel else 0
+        for (index in activeSections.indices) {
+            val section = activeSections[index]
+            if (section.channelMask and bit == 0) continue
+            val c = section.coefficients
+            val s1 = state1[index]
+            val s2 = state2[index]
+            val next = c.b0 * output + s1[channel]
+            s1[channel] = c.b1 * output - c.a1 * next + s2[channel]
+            s2[channel] = c.b2 * output - c.a2 * next
             output = next
         }
         return output
@@ -227,26 +225,12 @@ class GraphicEqualizerAudioProcessor : BaseAudioProcessor(), RuntimeAudioProcess
 
     private fun clearFilterState() {
         for (index in state1.indices) {
-            state1[index].fill(0f)
-            state2[index].fill(0f)
+            state1[index].fill(0.0)
+            state2[index].fill(0.0)
         }
     }
 
-    private data class BiquadCoefficients(
-        val b0: Float,
-        val b1: Float,
-        val b2: Float,
-        val a1: Float,
-        val a2: Float
-    ) {
-        companion object {
-            val Identity = BiquadCoefficients(
-                b0 = 1f,
-                b1 = 0f,
-                b2 = 0f,
-                a1 = 0f,
-                a2 = 0f
-            )
-        }
+    private companion object {
+        const val ALL_CHANNELS = 0x7FFFFFFF
     }
 }

@@ -178,6 +178,8 @@ class SettingsRepository private constructor(
         EqualizerSettings(
             enabled = enabled,
             bandLevels = levels,
+            parametricBands = ParametricEq.decode(prefs[SettingsKeys.EQ_PARAMETRIC_BANDS]),
+            eqPreampDb = prefs[SettingsKeys.EQ_PREAMP_DB] ?: 0f,
             virtualizerStrength = virt,
             channelEnabled = channelEnabled,
             channelExpanded = channelExpanded,
@@ -384,6 +386,8 @@ class SettingsRepository private constructor(
                 settings.bandLevels.take(10).forEachIndexed { index, level ->
                     prefs[SettingsKeys.eqBandLevel(index)] = level
                 }
+                prefs[SettingsKeys.EQ_PARAMETRIC_BANDS] = ParametricEq.encode(settings.parametricBands)
+                prefs[SettingsKeys.EQ_PREAMP_DB] = settings.eqPreampDb
                 prefs[SettingsKeys.EQ_VIRTUALIZER_STRENGTH] = settings.virtualizerStrength
                 prefs[SettingsKeys.EQ_BALANCE] = settings.balance
                 prefs[SettingsKeys.EQ_PRESET_NAME] = settings.presetName

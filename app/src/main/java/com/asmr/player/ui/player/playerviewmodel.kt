@@ -65,6 +65,8 @@ import com.asmr.player.data.repository.TrackSliceRepository
 import com.asmr.player.data.repository.SliceOverlapException
 import com.asmr.player.data.settings.EqualizerSettings
 import com.asmr.player.data.settings.AsmrPreset
+import com.asmr.player.data.settings.ParametricEq
+import com.asmr.player.data.settings.effectiveParametricBands
 import com.asmr.player.playback.SlicePlaybackController
 import com.asmr.player.playback.AppVolume
 
@@ -272,6 +274,8 @@ class PlayerViewModel @Inject constructor(
                     val bundle = Bundle().apply {
                         putBoolean("enabled", settings.enabled)
                         putIntArray("levels", settings.bandLevels.toIntArray())
+                        putString("parametricBands", ParametricEq.encode(settings.parametricBands))
+                        putFloat("eqPreampDb", settings.eqPreampDb)
                         putInt("virtualizer", settings.virtualizerStrength)
                         putFloat("balance", settings.balance)
                         putString("preset", settings.presetName)
@@ -568,7 +572,9 @@ class PlayerViewModel @Inject constructor(
                 AsmrPreset(
                     name = name,
                     bandLevels = settings.bandLevels,
-                    virtualizerStrength = settings.virtualizerStrength
+                    virtualizerStrength = settings.virtualizerStrength,
+                    bands = settings.effectiveParametricBands(),
+                    preampDb = settings.eqPreampDb
                 )
             )
             updateSessionEqualizer(settings.copy(presetName = name))

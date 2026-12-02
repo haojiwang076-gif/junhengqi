@@ -43,6 +43,8 @@ import androidx.compose.ui.window.PopupProperties
 import com.asmr.player.data.settings.AsmrPreset
 import com.asmr.player.data.settings.EqualizerPresets
 import com.asmr.player.data.settings.EqualizerSettings
+import com.asmr.player.data.settings.ParametricEqBand
+import com.asmr.player.data.settings.effectiveParametricBands
 import com.asmr.player.data.settings.SceneEffectPresets
 import com.asmr.player.ui.theme.AsmrTheme
 import kotlin.math.abs
@@ -270,32 +272,30 @@ fun EqualizerPanel(
         }
     }
 
-    fun normalizedLevels(): List<Int> {
-        val src = settings.bandLevels
-        if (src.size == 10) return src
-        val out = MutableList(10) { 0 }
-        for (i in 0 until minOf(10, src.size)) out[i] = src[i]
-        return out
-    }
+    // 参数均衡的编辑状态：与 settings 解耦，避免拖动时被异步回写打断
+    var editingBands by remember { mutableStateOf(settings.effectiveParametricBands()) }
+    var editingPreampDb by remember { mutableStateOf(settings.eqPreampDb) }
 
-
-    // Local state to track editing values - completely independent from settings
-    var editingLevels by remember { mutableStateOf(normalizedLevels()) }
-    
-    // Only sync when user explicitly selects a preset (not when we change to "自定义")
+    // 只有选择了预设（不是“自定义”）时才从 settings 同步
     val currentPresetName = settings.presetName
     LaunchedEffect(currentPresetName) {
-        // When preset changes to something other than "自定义", update our local state
         if (currentPresetName != "自定义") {
-            editingLevels = normalizedLevels()
+            editingBands = settings.effectiveParametricBands()
+            editingPreampDb = settings.eqPreampDb
         }
     }
 
-    fun updateLevel(index: Int, value: Int) {
-        val newLevels = editingLevels.toMutableList()
-        newLevels[index] = value
-        editingLevels = newLevels
-        onSettingsChanged(settings.copy(enabled = true, bandLevels = newLevels, presetName = "自定义"))
+    fun updateParametric(bands: List<ParametricEqBand>, preampDb: Float) {
+        editingBands = bands
+        editingPreampDb = preampDb
+        onSettingsChanged(
+            settings.copy(
+                enabled = true,
+                parametricBands = bands,
+                eqPreampDb = preampDb,
+                presetName = "自定义"
+            )
+        )
     }
 
     fun updateBalance(value: Float) {
@@ -951,6 +951,8 @@ fun EqualizerPanel(
                     settings.copy(
                         enabled = true,
                         bandLevels = List(10) { 0 },
+                        parametricBands = emptyList(),
+                        eqPreampDb = 0f,
                         presetName = "默认"
                     )
                 )
@@ -1042,6 +1044,8 @@ fun EqualizerPanel(
                                         settings.copy(
                                             enabled = true,
                                             bandLevels = levels,
+                                            parametricBands = preset.parametricBands(),
+                                            eqPreampDb = preset.preampDb ?: 0f,
                                             presetName = preset.name
                                         )
                                     )
@@ -1063,99 +1067,17 @@ fun EqualizerPanel(
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(androidx.compose.ui.res.stringResource(R.string.ui_frequency_band_adjustment), style = MaterialTheme.typography.labelMedium, color = colorScheme.primary)
-                Spacer(modifier = Modifier.width(8.dp))
-                InfoTip(
-                    key = "eq_bands",
-                    title = appString(R.string.ui_frequency_band_adjustment),
-                    text = appString(R.string.ui_each_slider_corresponds_to_a_center_frequency_band)
-                )
+                Text(appString(R.string.peq_title), style = MaterialTheme.typography.labelMedium, color = colorScheme.primary)
             }
-            // val levels = normalizedLevels()  // 不再使用，改用 currentLevels
-            val scrollState = rememberScrollState()
-            val sliderHeight = 230.dp
-            val sliderThickness = 44.dp
-            Box(modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(scrollState),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.Bottom
-                ) {
-                    for (i in 0 until 10) {
-                        val db = (editingLevels[i] / 100f)
-                        val dbText = if (abs(db) < 0.01f) "0 dB" else "${db.toInt()} dB"
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Text(freqLabels[i], style = MaterialTheme.typography.labelSmall)
-                            Box(
-                                modifier = Modifier
-                                    .height(sliderHeight)
-                                    .width(sliderThickness),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                VerticalSlider(
-                                    value = editingLevels[i].toFloat(),
-                                    onValueChange = { updateLevel(i, it.toInt()) },
-                                    valueRange = -1500f..1500f,
-                                    enabled = eqEnabled,
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                            }
-                            Text(dbText, style = MaterialTheme.typography.labelSmall)
-                        }
-                    }
-                }
-                if (scrollState.canScrollForward) {
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.CenterEnd)
-                            .fillMaxHeight()
-                            .width(36.dp)
-                            .background(
-                                Brush.horizontalGradient(
-                                    listOf(
-                                        moduleCardContainerColor.copy(alpha = 0f),
-                                        moduleCardContainerColor
-                                    )
-                                )
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                            contentDescription = null,
-                            tint = materialColorScheme.onSurfaceVariant.copy(alpha = 0.65f)
-                        )
-                    }
-                }
-                if (scrollState.canScrollBackward) {
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.CenterStart)
-                            .fillMaxHeight()
-                            .width(36.dp)
-                            .background(
-                                Brush.horizontalGradient(
-                                    listOf(
-                                        moduleCardContainerColor,
-                                        moduleCardContainerColor.copy(alpha = 0f)
-                                    )
-                                )
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
-                            contentDescription = null,
-                            tint = materialColorScheme.onSurfaceVariant.copy(alpha = 0.65f)
-                        )
-                    }
-                }
-            }
+            ParametricEqEditor(
+                bands = editingBands,
+                preampDb = editingPreampDb,
+                enabled = eqEnabled,
+                sliderColors = sliderColors,
+                onBandsChanged = { updateParametric(it, editingPreampDb) },
+                onPreampChanged = { updateParametric(editingBands, it) },
+                modifier = Modifier.fillMaxWidth()
+            )
 
             Button(
                 onClick = { showSaveDialog = true },

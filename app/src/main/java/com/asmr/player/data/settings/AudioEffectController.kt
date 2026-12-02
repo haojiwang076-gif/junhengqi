@@ -11,6 +11,10 @@ import javax.inject.Singleton
 data class EqualizerSettings(
     val enabled: Boolean = false,
     val bandLevels: List<Int> = List(10) { 0 },
+    /** 参数均衡频段；为空时由旧的 10 段 [bandLevels] 换算。 */
+    val parametricBands: List<ParametricEqBand> = emptyList(),
+    /** 均衡器前级增益（dB） */
+    val eqPreampDb: Float = 0f,
     val virtualizerStrength: Int = 0,
     val channelEnabled: Boolean = false,
     val channelExpanded: Boolean = true,
@@ -42,6 +46,10 @@ data class EqualizerSettings(
     val equalizerExpanded: Boolean = true
 )
 
+/** 实际生效的参数均衡频段。 */
+fun EqualizerSettings.effectiveParametricBands(): List<ParametricEqBand> =
+    parametricBands.ifEmpty { ParametricEq.fromLegacyLevels(bandLevels) }
+
 @Singleton
 class AudioEffectController @Inject constructor(
     @ApplicationContext private val context: Context
@@ -50,6 +58,8 @@ class AudioEffectController @Inject constructor(
         val enabled = prefs[SettingsKeys.EQ_ENABLED] ?: false
         val levels = (0 until 10).map { idx -> prefs[SettingsKeys.eqBandLevel(idx)] ?: 0 }
         val virt = prefs[SettingsKeys.EQ_VIRTUALIZER_STRENGTH] ?: 0
+        val parametricBands = ParametricEq.decode(prefs[SettingsKeys.EQ_PARAMETRIC_BANDS])
+        val eqPreampDb = prefs[SettingsKeys.EQ_PREAMP_DB] ?: 0f
         val bal = prefs[SettingsKeys.EQ_BALANCE] ?: 0f
         val preset = prefs[SettingsKeys.EQ_PRESET_NAME] ?: "自定义"
         val gain = prefs[SettingsKeys.FX_ORIGINAL_GAIN] ?: 1f
@@ -81,6 +91,8 @@ class AudioEffectController @Inject constructor(
         EqualizerSettings(
             enabled = enabled,
             bandLevels = levels,
+            parametricBands = parametricBands,
+            eqPreampDb = eqPreampDb,
             virtualizerStrength = virt,
             channelEnabled = channelEnabled,
             channelExpanded = channelExpanded,

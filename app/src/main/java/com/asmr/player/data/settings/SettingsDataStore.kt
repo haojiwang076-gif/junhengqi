@@ -52,6 +52,8 @@ object SettingsKeys {
     val EQ_BALANCE = floatPreferencesKey("eq_balance") // -1.0 to 1.0
     val EQ_PRESET_NAME = stringPreferencesKey("eq_preset_name")
     val CUSTOM_EQ_PRESETS = stringPreferencesKey("custom_eq_presets_json")
+    val EQ_PARAMETRIC_BANDS = stringPreferencesKey("eq_parametric_bands_json")
+    val EQ_PREAMP_DB = floatPreferencesKey("eq_preamp_db")
 
     val FX_ORIGINAL_GAIN = floatPreferencesKey("fx_original_gain") // 0.0-2.0
 

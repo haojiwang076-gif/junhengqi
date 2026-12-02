@@ -63,6 +63,7 @@ import com.asmr.player.playback.DefaultSpectrumAudioTrackBufferDurationMillis
 import com.asmr.player.playback.FadingPlayer
 import com.asmr.player.playback.AppVolumeBoostController
 import com.asmr.player.playback.GraphicEqualizerAudioProcessor
+import com.asmr.player.data.settings.effectiveParametricBands
 import com.asmr.player.playback.PlaybackMediaCache
 import com.asmr.player.playback.PlaybackArtworkResolver
 import com.asmr.player.playback.PlaybackConnectionLifecycle
@@ -1224,6 +1225,10 @@ class PlaybackService : MediaSessionService() {
                             val prev = sessionSettings.value ?: EqualizerSettings()
                             val enabled = if (args.containsKey("enabled")) args.getBoolean("enabled") else prev.enabled
                             val levels = args.getIntArray("levels")?.toList() ?: prev.bandLevels
+                            val parametricBands = if (args.containsKey("parametricBands")) {
+                                com.asmr.player.data.settings.ParametricEq.decode(args.getString("parametricBands"))
+                            } else prev.parametricBands
+                            val eqPreampDb = if (args.containsKey("eqPreampDb")) args.getFloat("eqPreampDb") else prev.eqPreampDb
                             val virt = if (args.containsKey("virtualizer")) args.getInt("virtualizer") else prev.virtualizerStrength
                             val bal = if (args.containsKey("balance")) args.getFloat("balance") else prev.balance
                             val preset = args.getString("preset") ?: prev.presetName
@@ -1249,6 +1254,8 @@ class PlaybackService : MediaSessionService() {
                             sessionSettings.value = prev.copy(
                                 enabled = enabled,
                                 bandLevels = levels,
+                                parametricBands = parametricBands,
+                                eqPreampDb = eqPreampDb,
                                 virtualizerStrength = virt,
                                 balance = bal,
                                 presetName = preset,
@@ -1490,7 +1497,10 @@ class PlaybackService : MediaSessionService() {
                 .collect { settings ->
                 lastEffectiveSettings = settings
                 graphicEqualizerAudioProcessor.setEnabled(settings.enabled)
-                graphicEqualizerAudioProcessor.setBandLevels(settings.bandLevels)
+                graphicEqualizerAudioProcessor.setParametric(
+                    settings.effectiveParametricBands(),
+                    settings.eqPreampDb
+                )
                 val stereoEnabled = settings.stereoEnabled
                 val panActive = stereoEnabled && (settings.orbitEnabled || settings.orbitAzimuthDeg != 0f)
                 balanceAudioProcessor.setBalance(if (stereoEnabled && !panActive) settings.balance else 0f)

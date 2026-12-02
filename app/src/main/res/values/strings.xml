@@ -1324,4 +1324,35 @@
     <string name="eq_asmr_derumble">De-rumble</string>
     <string name="eq_asmr_close_up">Close-up</string>
     <string name="eq_asmr_night">Night Low Volume</string>
+    <string name="peq_type_peak">Peak</string>
+    <string name="peq_type_low_shelf">Low shelf</string>
+    <string name="peq_type_high_shelf">High shelf</string>
+    <string name="peq_type_low_cut">Low cut (HPF)</string>
+    <string name="peq_type_high_cut">High cut (LPF)</string>
+    <string name="peq_type_notch">Notch</string>
+    <string name="peq_type_band_pass">Band pass</string>
+    <string name="peq_type_all_pass">All pass</string>
+    <string name="peq_channel_both">L+R</string>
+    <string name="peq_channel_left">Left</string>
+    <string name="peq_channel_right">Right</string>
+    <string name="peq_preamp">Preamp</string>
+    <string name="peq_auto_preamp">Auto (no clipping)</string>
+    <string name="peq_add_band">Add band (%1$d/%2$d)</string>
+    <string name="peq_sort">Sort by frequency</string>
+    <string name="peq_enter_frequency">Frequency (Hz, 10–22000)</string>
+    <string name="peq_enter_gain">Gain (dB, −24 to +24)</string>
+    <string name="peq_enter_q">Q (0.1–30)</string>
+    <string name="peq_enter_preamp">Preamp (dB, −24 to +12)</string>
+    <string name="peq_filter_type">Filter type</string>
+    <string name="peq_frequency">Frequency</string>
+    <string name="peq_gain">Gain</string>
+    <string name="peq_slope">Slope</string>
+    <string name="peq_q">Q</string>
+    <string name="peq_q_hint">Bandwidth ≈ %1$s octaves (higher Q = narrower)</string>
+    <string name="peq_butterworth_hint">Higher-order slopes use Butterworth alignment; Q is fixed</string>
+    <string name="peq_channel">Channel</string>
+    <string name="peq_duplicate">Duplicate band</string>
+    <string name="peq_delete">Delete band</string>
+    <string name="peq_curve_legend">Solid: L / dashed: R</string>
+    <string name="peq_title">Parametric EQ (tap a dot or band card to edit)</string>
 </resources>
