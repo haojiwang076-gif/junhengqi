@@ -119,6 +119,17 @@ android:orientation="horizontal">
                     app:srcCompat="@drawable/sleep_svgrepo_com"
             />
 
+            <ImageButton
+                    android:id="@+id/ibEqualizer"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="24dp"
+                    android:background="@drawable/ripple_white_bg"
+                    android:contentDescription="@string/eq_title"
+                    app:tint="@color/play_control_icon_color"
+                    app:srcCompat="@drawable/ic_equalizer_24"
+            />
+
         </LinearLayout>
     </LinearLayout>
 
