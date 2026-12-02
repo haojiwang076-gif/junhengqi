@@ -1317,4 +1317,11 @@
     <string name="eq_tapping_crisp">Tapping – Crisp</string>
     <string name="eq_tapping_dull">Tapping – Dull</string>
     <string name="eq_vocal">Vocal</string>
+    <string name="eq_asmr_whisper_clarity">Whisper Clarity</string>
+    <string name="eq_asmr_ear_cleaning">Ear Cleaning Tingle</string>
+    <string name="eq_asmr_warm_sleep">Warm Sleep</string>
+    <string name="eq_asmr_dehiss">De-hiss</string>
+    <string name="eq_asmr_derumble">De-rumble</string>
+    <string name="eq_asmr_close_up">Close-up</string>
+    <string name="eq_asmr_night">Night Low Volume</string>
 </resources>

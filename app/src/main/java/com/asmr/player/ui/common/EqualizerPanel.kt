@@ -1198,5 +1198,12 @@ private fun equalizerPresetLabel(name: String): String = when (name) {
     "拍打-清脆 (Tapping-Crisp)" -> appString(R.string.eq_tapping_crisp)
     "拍打-沉闷 (Tapping-Dull)" -> appString(R.string.eq_tapping_dull)
     "人声增强 (Vocal)" -> appString(R.string.eq_vocal)
+    "耳语清晰 (Whisper Clarity)" -> appString(R.string.eq_asmr_whisper_clarity)
+    "掏耳酥麻 (Ear Cleaning Tingle)" -> appString(R.string.eq_asmr_ear_cleaning)
+    "温暖助眠 (Warm Sleep)" -> appString(R.string.eq_asmr_warm_sleep)
+    "去底噪 (De-hiss)" -> appString(R.string.eq_asmr_dehiss)
+    "去低频轰鸣 (De-rumble)" -> appString(R.string.eq_asmr_derumble)
+    "贴耳近距离 (Close-up)" -> appString(R.string.eq_asmr_close_up)
+    "夜间小音量 (Night Low Volume)" -> appString(R.string.eq_asmr_night)
     else -> name
 }

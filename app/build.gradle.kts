@@ -88,6 +88,9 @@ android {
 
     defaultConfig {
         applicationId = "com.asmr.player"
+        // 和官方版用不同的包名，两个可以同时安装
+        applicationIdSuffix = ".asmreq"
+        versionNameSuffix = "-asmreq"
         minSdk = 24
         targetSdk = 34
         versionCode = 10206

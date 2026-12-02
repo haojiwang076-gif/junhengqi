@@ -1317,4 +1317,11 @@
     <string name="eq_tapping_crisp">拍打-清脆 (Tapping-Crisp)</string>
     <string name="eq_tapping_dull">拍打-沉闷 (Tapping-Dull)</string>
     <string name="eq_vocal">人声增强 (Vocal)</string>
+    <string name="eq_asmr_whisper_clarity">耳语清晰</string>
+    <string name="eq_asmr_ear_cleaning">掏耳酥麻</string>
+    <string name="eq_asmr_warm_sleep">温暖助眠</string>
+    <string name="eq_asmr_dehiss">去底噪</string>
+    <string name="eq_asmr_derumble">去低频轰鸣</string>
+    <string name="eq_asmr_close_up">贴耳近距离</string>
+    <string name="eq_asmr_night">夜间小音量</string>
 </resources>

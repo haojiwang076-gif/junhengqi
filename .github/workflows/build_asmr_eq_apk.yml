@@ -1,0 +1,64 @@
+name: Build APK (ASMR EQ)
+
+# 每次推送都编译 APK，并发布到 Releases 页面（tag: eara-asmr-eq-latest），手机上直接下载安装
+on:
+  push:
+    branches-ignore:
+      - "release/**"
+      - "update/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - name: Build APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          sed -i 's/\r$//' gradlew
+          chmod +x gradlew
+          # 没有正式签名密钥时，构建脚本会自动用 debug 签名
+          ./gradlew :app:assembleRelease --stacktrace
+
+      - name: Collect APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=$(find . -type f -path '*/outputs/apk/release/*.apk' | head -n 1)
+          test -n "$apk"
+          mkdir -p dist
+          cp "$apk" dist/EaraAsmrPlayer-ASMR-EQ.apk
+          ls -lh dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eara-asmr-eq
+          path: dist/*.apk
+
+      - name: Publish to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG=eara-asmr-eq-latest
+          NOTES="EaraAsmrPlayer + ASMR 均衡器预设（耳语清晰、掏耳酥麻、温暖助眠、去底噪、去低频轰鸣、贴耳近距离、夜间小音量）。下载 EaraAsmrPlayer-ASMR-EQ.apk 安装，可以和官方版同时安装。编译自 ${GITHUB_SHA::7}。"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --notes "$NOTES"
+          else
+            gh release create "$TAG" --title "EaraAsmrPlayer ASMR 均衡器版" --notes "$NOTES" --target "$GITHUB_SHA" --latest
+          fi
+          gh release upload "$TAG" dist/EaraAsmrPlayer-ASMR-EQ.apk --clobber
