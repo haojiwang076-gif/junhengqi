@@ -1019,6 +1019,11 @@ fun MainContainer(
     var submittedSearchLocale by rememberSaveable { mutableStateOf(SearchAssistSearchRequest().locale) }
     var submittedSearchSignal by rememberSaveable { mutableLongStateOf(0L) }
     var searchAssistInitialRequest by remember { mutableStateOf(SearchAssistSearchRequest()) }
+    // 主页：每次打开 App 先选网站（不持久化），选好后在主页直接显示该站作品。
+    var homeSelectedSiteName by rememberSaveable { mutableStateOf<String?>(null) }
+    var homeSiteSignal by rememberSaveable { mutableLongStateOf(0L) }
+    // 在线搜索页：默认显示热门标签/热门搜索，提交后显示结果列表。
+    var searchShowingResults by rememberSaveable { mutableStateOf(false) }
     var favoritesScrollToTopSignal by remember { mutableLongStateOf(0L) }
     var playlistsScrollToTopSignal by remember { mutableLongStateOf(0L) }
     var groupsScrollToTopSignal by remember { mutableLongStateOf(0L) }
@@ -1280,12 +1285,19 @@ fun MainContainer(
         submittedSearchCollectedSortName = request.collectedSortName
         submittedSearchLocale = request.locale
         submittedSearchSignal = System.currentTimeMillis()
+        searchShowingResults = true
         openPrimaryRoute(Routes.Search)
     }
 
-    /** 首页选择网站后，直接打开该网站的全部作品列表。 */
+    /** 首页选择网站后，直接在主页显示该网站的作品列表。 */
     fun openCollectedSite(source: CollectedSearchSource) {
-        val request = SearchAssistSearchRequest(keyword = "", collectedOnly = true, collectedSourceName = source.name)
+        homeSelectedSiteName = source.name
+        homeSiteSignal = System.currentTimeMillis()
+        searchAssistInitialRequest = SearchAssistSearchRequest(collectedOnly = true, collectedSourceName = source.name)
+    }
+
+    /** 在线搜索页提交（热门标签/热门搜索/输入关键词）后切到结果列表。 */
+    fun showSearchResults(request: SearchAssistSearchRequest) {
         submittedSearchKeyword = request.keyword
         submittedSearchOrderName = request.orderName
         submittedSearchPurchasedOnly = false
@@ -1293,13 +1305,44 @@ fun MainContainer(
         submittedSearchChineseTranslatedOnly = false
         submittedSearchCollectedOnly = true
         submittedSearchCollectedSourceName = request.collectedSourceName
-        submittedSearchHasSubtitle = false
-        submittedSearchAllAges = false
+        submittedSearchHasSubtitle = request.hasSubtitle
+        submittedSearchAllAges = request.allAges
         submittedSearchCollectedSortName = request.collectedSortName
         submittedSearchLocale = request.locale
         submittedSearchSignal = System.currentTimeMillis()
-        openPrimaryRoute(Routes.Search)
+        searchShowingResults = true
     }
+
+    val onSearchAlbumClick: (com.asmr.player.domain.model.Album, Boolean, Boolean) -> Unit =
+        searchAlbumClick@ { album, fromPurchasedOnly, hasResolvedDetail ->
+                                                    val workNo = album.rjCode.ifBlank { album.workId }
+                                                    if (workNo.isBlank()) return@searchAlbumClick
+                                                    AlbumCoverHintStore.record(
+                                                        albumId = album.id,
+                                                        rjCode = workNo,
+                                                        title = album.title,
+                                                        circle = album.circle,
+                                                        cv = album.cv,
+                                                        coverUrl = album.coverUrl,
+                                                        tags = album.tags,
+                                                        tagDetails = album.tagDetails,
+                                                        metadataLocale = album.metadataLocale,
+                                                        ratingValue = album.ratingValue,
+                                                        ratingCount = album.ratingCount,
+                                                        releaseDate = album.releaseDate,
+                                                        dlCount = album.dlCount,
+                                                        priceJpy = album.priceJpy,
+                                                        hasAsmrOne = album.hasAsmrOne,
+                                                        description = album.description,
+                                                        hasResolvedDlsiteInfo = hasResolvedDetail && !fromPurchasedOnly
+                                                    )
+                                                    openAlbumDetailFromSearch(
+                                                        albumId = album.id,
+                                                        rj = workNo,
+                                                        preferDlsitePlay = fromPurchasedOnly,
+                                                        resourceSource = album.collectedSourceName.takeIf { !it.isNullOrBlank() }
+                                                    )
+        }
 
     fun handleAutomaticInstallResult(result: AppUpdateInstallResult, apkPath: String) {
         when (result) {
@@ -2123,19 +2166,50 @@ fun MainContainer(
                                                 initialLibraryContentReady.await()
                                             }
                                             LaunchedEffect(Unit) { initialLibraryContentReady.complete(Unit) }
-                                            com.asmr.player.ui.home.SiteChooserScreen(
-                                                onChooseSite = { source -> openCollectedSite(source) }
-                                            )
+                                            val homeSite = homeSelectedSiteName
+                                            if (homeSite == null) {
+                                                com.asmr.player.ui.home.SiteChooserScreen(
+                                                    onChooseSite = { source -> openCollectedSite(source) }
+                                                )
+                                            } else {
+                                                // 返回键回到选站页
+                                                BackHandler(enabled = primaryRouteActive) { homeSelectedSiteName = null }
+                                                val homeSearchViewModel: SearchViewModel =
+                                                    hiltViewModel(activityViewModelStoreOwner, key = "home_site_list")
+                                                SearchScreen(
+                                                    windowSizeClass = windowSizeClass,
+                                                    isActive = primaryRouteActive,
+                                                    isDataActive = primaryRouteDataActive,
+                                                    scrollToTopSignal = libraryScrollToTopSignal,
+                                                    submittedSearchKeyword = "",
+                                                    submittedSearchCollectedOnly = true,
+                                                    submittedSearchCollectedSourceName = homeSite,
+                                                    submittedSearchSignal = homeSiteSignal,
+                                                    onHorizontalPagerScrollLockChanged = { active ->
+                                                        primaryPagerScrollLocked = active
+                                                    },
+                                                    onAlbumClick = onSearchAlbumClick,
+                                                    viewModel = homeSearchViewModel
+                                                )
+                                            }
                                         }
 
                                         Routes.Search -> {
                                             val searchViewModel: SearchViewModel = hiltViewModel(activityViewModelStoreOwner)
                                             PrimaryPagePreloadEffect(primaryPagePreloadState, route, primaryRouteWarming) {
-                                                searchViewModel.uiState.first {
+                                                if (searchShowingResults) searchViewModel.uiState.first {
                                                     it is com.asmr.player.ui.search.SearchUiState.Success ||
                                                         it is com.asmr.player.ui.search.SearchUiState.Error
                                                 }
                                             }
+                                            if (!searchShowingResults) {
+                                                SearchAssistScreen(
+                                                    windowSizeClass = windowSizeClass,
+                                                    initialRequest = searchAssistInitialRequest,
+                                                    onSubmitSearch = { request -> showSearchResults(request) }
+                                                )
+                                            } else {
+                                            BackHandler(enabled = primaryRouteActive) { searchShowingResults = false }
                                             SearchScreen(
                                                 windowSizeClass = windowSizeClass,
                                                 isActive = primaryRouteActive,
@@ -2158,39 +2232,12 @@ fun MainContainer(
                                                 },
                                                 onOpenSearchAssist = { request ->
                                                     searchAssistInitialRequest = request
-                                                    navController.navigateSingleTop(Routes.searchAssist(request.keyword))
+                                                    searchShowingResults = false
                                                 },
-                                                onAlbumClick = searchAlbumClick@ { album, fromPurchasedOnly, hasResolvedDetail ->
-                                                    val workNo = album.rjCode.ifBlank { album.workId }
-                                                    if (workNo.isBlank()) return@searchAlbumClick
-                                                    AlbumCoverHintStore.record(
-                                                        albumId = album.id,
-                                                        rjCode = workNo,
-                                                        title = album.title,
-                                                        circle = album.circle,
-                                                        cv = album.cv,
-                                                        coverUrl = album.coverUrl,
-                                                        tags = album.tags,
-                                                        tagDetails = album.tagDetails,
-                                                        metadataLocale = album.metadataLocale,
-                                                        ratingValue = album.ratingValue,
-                                                        ratingCount = album.ratingCount,
-                                                        releaseDate = album.releaseDate,
-                                                        dlCount = album.dlCount,
-                                                        priceJpy = album.priceJpy,
-                                                        hasAsmrOne = album.hasAsmrOne,
-                                                        description = album.description,
-                                                        hasResolvedDlsiteInfo = hasResolvedDetail && !fromPurchasedOnly
-                                                    )
-                                                    openAlbumDetailFromSearch(
-                                                        albumId = album.id,
-                                                        rj = workNo,
-                                                        preferDlsitePlay = fromPurchasedOnly,
-                                                        resourceSource = album.collectedSourceName.takeIf { !it.isNullOrBlank() }
-                                                    )
-                                                },
+                                                onAlbumClick = onSearchAlbumClick,
                                                 viewModel = searchViewModel
                                             )
+                                            }
                                         }
 
                                         Routes.HotListening -> {
@@ -2495,6 +2542,7 @@ fun MainContainer(
                         submittedSearchCollectedSortName = submittedCollectedSortName
                         submittedSearchLocale = submittedLocale
                         submittedSearchSignal = submittedSignal
+                        searchShowingResults = true
                         backStackEntry.savedStateHandle[SEARCH_ASSIST_RESULT_KEY] = ""
                         backStackEntry.savedStateHandle[SEARCH_ASSIST_RESULT_ORDER_KEY] =
                             SearchAssistSearchRequest().orderName

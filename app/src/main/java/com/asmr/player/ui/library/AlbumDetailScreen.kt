@@ -1018,6 +1018,7 @@ fun AlbumDetailScreen(
                             }
                             AlbumHeader(
                                 album = headerAlbum,
+                                resourceSourceName = model.resourceSource.name,
                                 dlsiteUrl = model.dlsiteWorkno.takeIf { it.isNotBlank() }?.let { "$DLSITE_DOMAIN${storeSegment()}/work/=/product_id/$it.html" }.orEmpty(),
                                 asmrOneUrl = model.asmrOneWorkId?.takeIf { it.isNotBlank() }?.let { "https://asmr.one/work/$it" }.orEmpty(),
                                 japaneseAsmrUrl = model.japaneseAsmrPageUrl,
@@ -3227,7 +3228,8 @@ private fun AlbumHeader(
     availableWidth: Dp,
     messageManager: MessageManager,
     onMetaLongClick: (String) -> Unit,
-    landscapeFloatingActions: Boolean = false
+    landscapeFloatingActions: Boolean = false,
+    resourceSourceName: String = ""
 ) {
     val copyMeta = rememberAlbumMetaCopyAction(messageManager)
 
@@ -3285,7 +3287,7 @@ private fun AlbumHeader(
             }
         }
 
-        AlbumFavoriteWorkButton(album = album)
+        AlbumFavoriteWorkButton(album = album, resourceSourceName = resourceSourceName)
         AlbumHeaderActionBar(
             groupState = when {
                 showDlsitePlayLossless -> AlbumHeaderButtonGroupState.Lossless
@@ -4029,7 +4031,7 @@ internal data class PlaylistAddTarget(
 
 /** 收藏整部作品（不是单个音频）。 */
 @Composable
-private fun AlbumFavoriteWorkButton(album: Album) {
+private fun AlbumFavoriteWorkButton(album: Album, resourceSourceName: String) {
     val rj = com.asmr.player.data.favorites.FavoriteWorksStore.normalizeRj(album.rjCode.ifBlank { album.workId })
     if (rj.isBlank()) return
     val works by com.asmr.player.data.favorites.FavoriteWorksStore.works.collectAsState()
@@ -4044,7 +4046,7 @@ private fun AlbumFavoriteWorkButton(album: Album) {
                     cv = album.cv,
                     circle = album.circle,
                     coverUrl = album.coverUrl,
-                    sourceName = album.collectedSourceName.orEmpty(),
+                    sourceName = resourceSourceName.ifBlank { album.collectedSourceName.orEmpty() },
                     addedAt = System.currentTimeMillis()
                 )
             )

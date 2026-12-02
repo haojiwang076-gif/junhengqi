@@ -339,7 +339,11 @@ class PlayerViewModel @Inject constructor(
                 title = (meta.albumTitle ?: meta.title)?.toString().orEmpty(),
                 cv = (meta.albumArtist ?: meta.artist)?.toString().orEmpty(),
                 coverUrl = meta.artworkUri?.toString().orEmpty(),
-                sourceName = meta.extras?.getString("collected_source_name").orEmpty()
+                sourceName = if (com.asmr.player.util.isJapaneseAsmrResource(
+                        item.localConfiguration?.uri?.toString() ?: item.mediaId,
+                        meta.extras?.getString("track_group").orEmpty()
+                    )
+                ) "JapaneseAsmr" else "AsmrOne"
             )
         )
         if (nowFavorite) messageManager.showSuccess(appString(R.string.ui_added_to_my_favorites))
