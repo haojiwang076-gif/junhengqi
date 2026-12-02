@@ -1355,11 +1355,12 @@ private fun normalizeSearchFilters(
     collectedOnly: Boolean,
     collectedSourceName: String? = null
 ): SearchFilterFlags {
-    val normalizedPurchasedOnly = purchasedOnly
-    val normalizedChineseTranslatedOnly = !normalizedPurchasedOnly && chineseTranslatedOnly
-    val normalizedPresaleOnly = !normalizedPurchasedOnly && !normalizedChineseTranslatedOnly && presaleOnly
-    val normalizedCollectedOnly =
-        !normalizedPurchasedOnly && !normalizedChineseTranslatedOnly && !normalizedPresaleOnly && collectedOnly
+    // DLsite 相关的搜索（全部作品/中文作品/预售/已购）已移除，只保留 asmr.one 和 jp-asmr 收录搜索。
+    // 旧版本缓存或设置里残留的 DLsite 搜索模式也统一落到收录搜索上。
+    val normalizedPurchasedOnly = false
+    val normalizedChineseTranslatedOnly = false
+    val normalizedPresaleOnly = false
+    val normalizedCollectedOnly = true
     return SearchFilterFlags(
         purchasedOnly = normalizedPurchasedOnly,
         presaleOnly = normalizedPresaleOnly,

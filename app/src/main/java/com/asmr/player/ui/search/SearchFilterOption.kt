@@ -84,6 +84,9 @@ enum class SearchFilterOption(
         get() = mode != SearchFilterMode.PurchasedOnly && mode != SearchFilterMode.PresaleOnly
 
     companion object {
+        /** 搜索范围菜单里显示的选项：DLsite 相关的选项已移除。 */
+        val visibleEntries: List<SearchFilterOption> = listOf(Collected, JapaneseAsmr)
+
         fun fromState(
             purchasedOnly: Boolean,
             presaleOnly: Boolean,
@@ -92,12 +95,8 @@ enum class SearchFilterOption(
             collectedSourceName: String? = null
         ): SearchFilterOption {
             return when {
-                purchasedOnly -> PurchasedOnly
-                chineseTranslatedOnly -> ChineseTranslated
-                presaleOnly -> Presale
-                collectedOnly && CollectedSearchSource.fromName(collectedSourceName) == CollectedSearchSource.JapaneseAsmr -> JapaneseAsmr
-                collectedOnly -> Collected
-                else -> Standard
+                CollectedSearchSource.fromName(collectedSourceName) == CollectedSearchSource.JapaneseAsmr -> JapaneseAsmr
+                else -> Collected
             }
         }
     }

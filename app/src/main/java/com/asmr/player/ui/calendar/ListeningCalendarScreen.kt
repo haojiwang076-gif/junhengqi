@@ -179,11 +179,7 @@ fun ListeningCalendarScreen(
                 ),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            DlsiteAccountRow(
-                onOpenDlsiteLogin = onOpenDlsiteLogin,
-                isLoggedIn = isDlsiteLoggedIn,
-                colorScheme = colorScheme
-            )
+            // DLsite 账号入口已移除
 
             val summaryContent: @Composable () -> Unit = {
                 SummaryCards(

@@ -49,7 +49,6 @@ fun SiteStatusSection(
     modifier: Modifier = Modifier
 ) {
     val colorScheme = AsmrTheme.colorScheme
-    val dlsite by viewModel.dlsite.collectAsStateWithLifecycle()
     val asmr by viewModel.asmr.collectAsStateWithLifecycle()
     val site by viewModel.asmrOneSite.collectAsStateWithLifecycle()
     val japaneseAsmr by viewModel.japaneseAsmr.collectAsStateWithLifecycle()
@@ -60,11 +59,6 @@ fun SiteStatusSection(
             text = appString(R.string.ui_site_status_test),
             style = MaterialTheme.typography.labelSmall,
             color = colorScheme.textSecondary
-        )
-        SiteStatusTestRow(
-            name = "dlsite.com",
-            status = dlsite,
-            onTest = viewModel::testDlsite
         )
         SiteStatusTestRow(
             status = asmr,

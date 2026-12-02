@@ -528,7 +528,8 @@ fun AlbumDetailScreen(
     // 入口决定固定展示的二级页面：本地库->本地，在线/搜索->DL，preferDlsitePlay->DL Play。
     // 不再提供页内 tab 切换与左右滑动。
     val selectedTab = remember(albumId, initialTab) {
-        initialTab?.coerceIn(0, 2) ?: if (albumId != null && albumId > 0) 0 else 1
+        // 只保留本地(0)和在线(1)；DLsite Play(2) 已移除
+        initialTab?.coerceIn(0, 1) ?: if (albumId != null && albumId > 0) 0 else 1
     }
     var isInitialRouteReady by remember(screenKey) {
         mutableStateOf(viewModel.hasCachedAlbum(albumId, rjCode))

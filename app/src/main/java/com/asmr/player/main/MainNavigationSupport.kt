@@ -21,7 +21,8 @@ internal fun String?.toAlbumDetailInitialTab(): Int? {
     return when (this?.trim()) {
         "local" -> 0
         "dl" -> 1
-        "dlsitePlay" -> 2
+        // DLsite Play 已移除，旧链接落到在线页
+        "dlsitePlay" -> 1
         else -> null
     }
 }

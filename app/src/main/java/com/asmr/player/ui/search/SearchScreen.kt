@@ -1789,7 +1789,7 @@ internal fun SearchToolbar(
                         onDismissRequest = { filterMenuExpanded = false },
                         modifier = Modifier.background(dropdownContainerColor)
                     ) {
-                        SearchFilterOption.entries.forEachIndexed { index, option ->
+                        SearchFilterOption.visibleEntries.forEachIndexed { index, option ->
                             if (index > 0) {
                                 SearchMenuDivider()
                             }
