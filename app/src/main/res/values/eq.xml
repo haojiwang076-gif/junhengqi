@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="white_tran_text">#B3FFFFFF</color>
+
+    <style name="EqSectionTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:layout_marginBottom">4dp</item>
+        <item name="android:textColor">@color/main_color</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="EqLabel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <string name="eq_title">ASMR 均衡器</string>
+    <string name="eq_enable">启用均衡器</string>
+    <string name="eq_status_off">已关闭，播放的是原声</string>
+    <string name="eq_status_on">已生效，调整会实时应用到正在播放的音频</string>
+    <string name="eq_status_pending">已开启，开始播放后生效</string>
+    <string name="eq_status_unsupported">这台设备不支持系统的 DynamicsProcessing 音效，均衡器无法生效</string>
+    <string name="eq_presets">预设（长按自定义预设可删除）</string>
+    <string name="eq_bands">频段（点频率可修改）</string>
+    <string name="eq_add_band">添加频段</string>
+    <string name="eq_reset">恢复原声</string>
+    <string name="eq_save">保存预设</string>
+    <string name="eq_more">更多</string>
+    <string name="eq_preamp">前级增益 %1$s dB（提升较多时调低防破音）</string>
+    <string name="eq_balance_center">左右平衡：居中</string>
+    <string name="eq_balance_left">左右平衡：偏左 %1$d%%（压低右耳）</string>
+    <string name="eq_balance_right">左右平衡：偏右 %1$d%%（压低左耳）</string>
+    <string name="eq_limiter">防爆音（突然的敲击、碰麦声不会刺耳）</string>
+    <string name="eq_limiter_threshold">限幅阈值 %1$d dB（越低压得越狠）</string>
+    <string name="eq_custom">自定义</string>
+    <string name="eq_save_title">保存为预设</string>
+    <string name="eq_save_hint">预设名称</string>
+    <string name="eq_save_builtin_name">不能和内置预设重名</string>
+    <string name="eq_saved">已保存“%1$s”</string>
+    <string name="eq_delete_title">删除预设“%1$s”？</string>
+    <string name="eq_freq_title">修改频率（%1$d–%2$d Hz）</string>
+    <string name="eq_freq_invalid">频率无效或和已有频段太接近</string>
+    <string name="eq_max_bands">最多 %1$d 个频段</string>
+    <string name="eq_tips">小提示：ASMR 的“酥麻感”主要在 4k–16k Hz，人声和耳语的清晰度在 2k–5k Hz，低于 80Hz 多是碰麦和环境轰鸣；提升高频时底噪也会变明显，可以配合“去底噪”的思路把 12k 以上稍微压一点。均衡器只作用于本 App 的音频播放，关闭后完全恢复原声。</string>
+</resources>

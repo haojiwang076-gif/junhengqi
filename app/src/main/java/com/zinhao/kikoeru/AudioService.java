@@ -44,6 +44,7 @@ import com.koushikdutta.async.http.AsyncHttpClient;
 import com.koushikdutta.async.http.AsyncHttpResponse;
 import com.zinhao.kikoeru.db.AudioLrcBind;
 import com.zinhao.kikoeru.db.User;
+import com.zinhao.kikoeru.eq.AsmrEqualizer;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -65,6 +66,8 @@ public class AudioService extends Service {
     private Handler mHandler;
     private ExoPlayer mediaPlayer;
     private MediaSessionCompat mediaSession;
+    /** ASMR 均衡器，挂在 ExoPlayer 的音频会话上 */
+    private AsmrEqualizer asmrEqualizer;
 
     private WindowManager.LayoutParams lrcWindowParams;
     @SuppressLint("SimpleDateFormat")
@@ -191,7 +194,16 @@ public class AudioService extends Service {
         lrcWindowParams = makeFloatWindowParams(position[0], position[1]);
         mHandler = new Handler(getMainLooper());
         mediaPlayer = new ExoPlayer.Builder(this).build();
+        asmrEqualizer = new AsmrEqualizer(this);
+        asmrEqualizer.attach(mediaPlayer.getAudioSessionId());
         mediaPlayer.addListener(new Player.Listener() {
+            @Override
+            public void onAudioSessionIdChanged(int audioSessionId) {
+                if (asmrEqualizer != null) {
+                    asmrEqualizer.attach(audioSessionId);
+                }
+            }
+
             @Override
             public void onPlayerError(PlaybackException error) {
                 alertException(error);
@@ -492,6 +504,10 @@ public class AudioService extends Service {
     @Override
     public void onDestroy() {
         super.onDestroy();
+        if (asmrEqualizer != null) {
+            asmrEqualizer.release();
+            asmrEqualizer = null;
+        }
         try {
             unregisterReceiver(headsetActionReceiver);
             ctrlBinder.hideLrcFloatWindow();

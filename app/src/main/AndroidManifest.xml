@@ -59,6 +59,10 @@
                 android:launchMode="singleTask"
                 android:theme="@style/Theme.Kikoeru.NoActionBar.Fullscreen"/>
         <activity
+                android:name=".eq.EqualizerActivity"
+                android:exported="false"
+                android:label="@string/eq_title"/>
+        <activity
                 android:name=".AudioPlayerActivity"
                 android:launchMode="singleTask"/>
         <activity

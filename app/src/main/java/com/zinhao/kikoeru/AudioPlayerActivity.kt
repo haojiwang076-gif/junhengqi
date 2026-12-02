@@ -70,6 +70,9 @@ class AudioPlayerActivity : BaseActivity(), ServiceConnection, MusicChangeListen
         ibNext = viewBinding.ib3
         ibSleep = viewBinding.imageButton2
         ibLoop = viewBinding.ibLoop
+        viewBinding.ibEqualizer.setOnClickListener {
+            startActivity(Intent(this, com.zinhao.kikoeru.eq.EqualizerActivity::class.java))
+        }
         tvTitle = viewBinding.textView13
         setupSleepMenu()
         timeProgressView = viewBinding.timeView
