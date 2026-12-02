@@ -724,11 +724,30 @@ class PlaybackService : MediaSessionService() {
                 }
 
                 sleepTimerJob = serviceScope.launch {
-                    delay(delayMs)
-                    withContext(Dispatchers.Main.immediate) {
-                        exoPlayer.pause()
+                    // 结束前慢慢把音量降到 0，再暂停，不会突然停掉把人吵醒。
+                    // 渐弱时长：最多 3 分钟，定时很短时用一半时间。
+                    val fadeMs = minOf(SLEEP_TIMER_FADE_MS, delayMs / 2)
+                    try {
+                        delay((delayMs - fadeMs).coerceAtLeast(0L))
+                        if (fadeMs > 0L) {
+                            val fadeEnd = endAtMs
+                            while (true) {
+                                val remaining = fadeEnd - System.currentTimeMillis()
+                                if (remaining <= 0L) break
+                                val t = (remaining.toDouble() / fadeMs).coerceIn(0.0, 1.0)
+                                graphicEqualizerAudioProcessor.setSleepFadeGain((t * t).toFloat())
+                                delay(250L)
+                            }
+                            graphicEqualizerAudioProcessor.setSleepFadeGain(0f)
+                            delay(300L)
+                        }
+                        withContext(Dispatchers.Main.immediate) {
+                            exoPlayer.pause()
+                        }
+                        settingsRepository.clearSleepTimer()
+                    } finally {
+                        graphicEqualizerAudioProcessor.setSleepFadeGain(1f)
                     }
-                    settingsRepository.clearSleepTimer()
                 }
             }
         }
@@ -1229,6 +1248,8 @@ class PlaybackService : MediaSessionService() {
                                 com.asmr.player.data.settings.ParametricEq.decode(args.getString("parametricBands"))
                             } else prev.parametricBands
                             val eqPreampDb = if (args.containsKey("eqPreampDb")) args.getFloat("eqPreampDb") else prev.eqPreampDb
+                            val deEsserAmount = if (args.containsKey("deEsserAmount")) args.getFloat("deEsserAmount") else prev.deEsserAmount
+                            val crossfeedLevel = if (args.containsKey("crossfeedLevel")) args.getInt("crossfeedLevel") else prev.crossfeedLevel
                             val virt = if (args.containsKey("virtualizer")) args.getInt("virtualizer") else prev.virtualizerStrength
                             val bal = if (args.containsKey("balance")) args.getFloat("balance") else prev.balance
                             val preset = args.getString("preset") ?: prev.presetName
@@ -1256,6 +1277,8 @@ class PlaybackService : MediaSessionService() {
                                 bandLevels = levels,
                                 parametricBands = parametricBands,
                                 eqPreampDb = eqPreampDb,
+                                deEsserAmount = deEsserAmount,
+                                crossfeedLevel = crossfeedLevel,
                                 virtualizerStrength = virt,
                                 balance = bal,
                                 presetName = preset,
@@ -1501,6 +1524,8 @@ class PlaybackService : MediaSessionService() {
                     settings.effectiveParametricBands(),
                     settings.eqPreampDb
                 )
+                graphicEqualizerAudioProcessor.setDeEsser(settings.deEsserAmount)
+                graphicEqualizerAudioProcessor.setCrossfeed(settings.crossfeedLevel)
                 val stereoEnabled = settings.stereoEnabled
                 val panActive = stereoEnabled && (settings.orbitEnabled || settings.orbitAzimuthDeg != 0f)
                 balanceAudioProcessor.setBalance(if (stereoEnabled && !panActive) settings.balance else 0f)
@@ -1653,3 +1678,6 @@ private data class PlaybackStatsTick(
     val trackContext: ListeningTrackContext?,
     val incrementTrackCount: Boolean,
 )
+
+/** 定时关闭前的渐弱时长 */
+private const val SLEEP_TIMER_FADE_MS = 3 * 60_000L

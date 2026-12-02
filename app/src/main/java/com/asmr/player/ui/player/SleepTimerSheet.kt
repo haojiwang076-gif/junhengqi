@@ -107,6 +107,12 @@ fun SleepTimerSheetContent(
             color = colorScheme.textPrimary,
             style = MaterialTheme.typography.bodyMedium
         )
+        Text(
+            text = appString(R.string.sleep_timer_fade_hint),
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+            color = colorScheme.textSecondary,
+            style = MaterialTheme.typography.bodySmall
+        )
 
         Spacer(modifier = Modifier.height(12.dp))
 

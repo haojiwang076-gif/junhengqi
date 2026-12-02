@@ -15,6 +15,10 @@ data class EqualizerSettings(
     val parametricBands: List<ParametricEqBand> = emptyList(),
     /** 均衡器前级增益（dB） */
     val eqPreampDb: Float = 0f,
+    /** 动态去齿音强度 0..1，0 = 关 */
+    val deEsserAmount: Float = 0f,
+    /** 耳机交叉馈送：0 关，1 轻，2 中，3 强 */
+    val crossfeedLevel: Int = 0,
     val virtualizerStrength: Int = 0,
     val channelEnabled: Boolean = false,
     val channelExpanded: Boolean = true,
@@ -60,6 +64,8 @@ class AudioEffectController @Inject constructor(
         val virt = prefs[SettingsKeys.EQ_VIRTUALIZER_STRENGTH] ?: 0
         val parametricBands = ParametricEq.decode(prefs[SettingsKeys.EQ_PARAMETRIC_BANDS])
         val eqPreampDb = prefs[SettingsKeys.EQ_PREAMP_DB] ?: 0f
+        val deEsserAmount = prefs[SettingsKeys.FX_DE_ESSER_AMOUNT] ?: 0f
+        val crossfeedLevel = prefs[SettingsKeys.FX_CROSSFEED_LEVEL] ?: 0
         val bal = prefs[SettingsKeys.EQ_BALANCE] ?: 0f
         val preset = prefs[SettingsKeys.EQ_PRESET_NAME] ?: "自定义"
         val gain = prefs[SettingsKeys.FX_ORIGINAL_GAIN] ?: 1f
@@ -93,6 +99,8 @@ class AudioEffectController @Inject constructor(
             bandLevels = levels,
             parametricBands = parametricBands,
             eqPreampDb = eqPreampDb,
+            deEsserAmount = deEsserAmount,
+            crossfeedLevel = crossfeedLevel,
             virtualizerStrength = virt,
             channelEnabled = channelEnabled,
             channelExpanded = channelExpanded,

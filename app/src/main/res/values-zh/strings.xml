@@ -1367,4 +1367,17 @@
     <string name="favorites_sort_by_time">收藏时间</string>
     <string name="favorites_sort_newest">新到旧</string>
     <string name="favorites_sort_oldest">旧到新</string>
+    <string name="eq_asmr_ear_licking">舔耳</string>
+    <string name="eq_ab_compare">A/B 对比</string>
+    <string name="eq_ab_listening_original">正在听原声</string>
+    <string name="fx_comfort_title">耳机舒适</string>
+    <string name="fx_de_esser_title">动态去齿音</string>
+    <string name="fx_de_esser_desc">只在“嘶”“次”这类刺耳齿音冒出来时才压低，平时不影响高频细节。</string>
+    <string name="fx_crossfeed_title">耳机交叉馈送</string>
+    <string name="fx_crossfeed_desc">把一侧声音的低频轻轻混进另一侧，像用音箱听一样，减轻双声道 ASMR 长时间听的耳朵疲劳。</string>
+    <string name="fx_off">关</string>
+    <string name="fx_crossfeed_light">轻</string>
+    <string name="fx_crossfeed_medium">中</string>
+    <string name="fx_crossfeed_strong">强</string>
+    <string name="sleep_timer_fade_hint">结束前 3 分钟会慢慢降低音量，再停止播放。</string>
 </resources>

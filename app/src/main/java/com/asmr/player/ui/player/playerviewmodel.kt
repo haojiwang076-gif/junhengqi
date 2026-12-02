@@ -276,6 +276,8 @@ class PlayerViewModel @Inject constructor(
                         putIntArray("levels", settings.bandLevels.toIntArray())
                         putString("parametricBands", ParametricEq.encode(settings.parametricBands))
                         putFloat("eqPreampDb", settings.eqPreampDb)
+                        putFloat("deEsserAmount", settings.deEsserAmount)
+                        putInt("crossfeedLevel", settings.crossfeedLevel)
                         putInt("virtualizer", settings.virtualizerStrength)
                         putFloat("balance", settings.balance)
                         putString("preset", settings.presetName)

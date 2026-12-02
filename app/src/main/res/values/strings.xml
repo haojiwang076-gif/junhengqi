@@ -1367,4 +1367,17 @@
     <string name="favorites_sort_by_time">Date added</string>
     <string name="favorites_sort_newest">Newest first</string>
     <string name="favorites_sort_oldest">Oldest first</string>
+    <string name="eq_asmr_ear_licking">Ear licking</string>
+    <string name="eq_ab_compare">A/B compare</string>
+    <string name="eq_ab_listening_original">Playing original</string>
+    <string name="fx_comfort_title">Headphone comfort</string>
+    <string name="fx_de_esser_title">Dynamic de-esser</string>
+    <string name="fx_de_esser_desc">Only turns down harsh s/sh sounds when they appear, leaving the rest of the treble alone.</string>
+    <string name="fx_crossfeed_title">Headphone crossfeed</string>
+    <string name="fx_crossfeed_desc">Blends a little of each side into the other, like listening on speakers, to reduce ear fatigue on hard-panned binaural audio.</string>
+    <string name="fx_off">Off</string>
+    <string name="fx_crossfeed_light">Light</string>
+    <string name="fx_crossfeed_medium">Medium</string>
+    <string name="fx_crossfeed_strong">Strong</string>
+    <string name="sleep_timer_fade_hint">Volume fades out gradually over the last 3 minutes before playback stops.</string>
 </resources>

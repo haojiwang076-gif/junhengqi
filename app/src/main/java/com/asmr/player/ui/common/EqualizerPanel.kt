@@ -48,6 +48,7 @@ import com.asmr.player.data.settings.effectiveParametricBands
 import com.asmr.player.data.settings.SceneEffectPresets
 import com.asmr.player.ui.theme.AsmrTheme
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -940,6 +941,17 @@ fun EqualizerPanel(
         }
 
         val eqEnabled = settings.enabled
+        var abBypassed by remember { mutableStateOf(false) }
+        val latestSettings by rememberUpdatedState(settings)
+        val latestOnSettingsChanged by rememberUpdatedState(onSettingsChanged)
+        // 关面板时如果还在听原声，自动恢复均衡器
+        DisposableEffect(Unit) {
+            onDispose {
+                if (abBypassed) latestOnSettingsChanged(latestSettings.copy(enabled = true))
+            }
+        }
+        // 用户自己用开关关掉均衡器时，结束 A/B 状态
+        LaunchedEffect(eqEnabled) { if (eqEnabled) abBypassed = false }
         ModuleCard(
             title = appString(R.string.ui_equalizer),
             enabled = eqEnabled,
@@ -1068,6 +1080,26 @@ fun EqualizerPanel(
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(appString(R.string.peq_title), style = MaterialTheme.typography.labelMedium, color = colorScheme.primary)
+                Spacer(Modifier.weight(1f))
+                // A/B 对比：临时关掉均衡器听原声，再点一下恢复
+                FilterChip(
+                    selected = abBypassed,
+                    onClick = {
+                        if (abBypassed) {
+                            abBypassed = false
+                            onSettingsChanged(settings.copy(enabled = true))
+                        } else if (eqEnabled) {
+                            abBypassed = true
+                            onSettingsChanged(settings.copy(enabled = false))
+                        }
+                    },
+                    label = {
+                        Text(
+                            if (abBypassed) appString(R.string.eq_ab_listening_original)
+                            else appString(R.string.eq_ab_compare)
+                        )
+                    }
+                )
             }
             ParametricEqEditor(
                 bands = editingBands,
@@ -1088,6 +1120,68 @@ fun EqualizerPanel(
                 Icon(Icons.Rounded.Save, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(androidx.compose.ui.res.stringResource(R.string.ui_save_as_custom_preset))
+            }
+        }
+
+        // 耳机舒适：动态去齿音 + 交叉馈送（不受均衡器开关影响）
+        val comfortEnabled = settings.deEsserAmount > 0f || settings.crossfeedLevel > 0
+        var comfortExpanded by remember { mutableStateOf(true) }
+        ModuleCard(
+            title = appString(R.string.fx_comfort_title),
+            enabled = comfortEnabled,
+            onEnabledChange = { on ->
+                onSettingsChanged(
+                    if (on) settings.copy(deEsserAmount = 0.5f, crossfeedLevel = 1)
+                    else settings.copy(deEsserAmount = 0f, crossfeedLevel = 0)
+                )
+            },
+            expanded = comfortExpanded,
+            onExpandedChange = { comfortExpanded = it },
+            onReset = { onSettingsChanged(settings.copy(deEsserAmount = 0f, crossfeedLevel = 0)) },
+            resetEnabled = comfortEnabled
+        ) {
+            Text(appString(R.string.fx_de_esser_title), style = MaterialTheme.typography.labelMedium, color = colorScheme.primary)
+            Text(
+                appString(R.string.fx_de_esser_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = colorScheme.textSecondary
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Slider(
+                    value = settings.deEsserAmount,
+                    onValueChange = { onSettingsChanged(settings.copy(deEsserAmount = (it * 20f).roundToInt() / 20f)) },
+                    valueRange = 0f..1f,
+                    colors = sliderColors,
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    if (settings.deEsserAmount <= 0f) appString(R.string.fx_off)
+                    else "${(settings.deEsserAmount * 100).roundToInt()}%",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colorScheme.textPrimary,
+                    modifier = Modifier.widthIn(min = 40.dp)
+                )
+            }
+            Text(appString(R.string.fx_crossfeed_title), style = MaterialTheme.typography.labelMedium, color = colorScheme.primary)
+            Text(
+                appString(R.string.fx_crossfeed_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = colorScheme.textSecondary
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(
+                    0 to appString(R.string.fx_off),
+                    1 to appString(R.string.fx_crossfeed_light),
+                    2 to appString(R.string.fx_crossfeed_medium),
+                    3 to appString(R.string.fx_crossfeed_strong)
+                ).forEach { (level, label) ->
+                    FilterChip(
+                        selected = settings.crossfeedLevel == level,
+                        onClick = { onSettingsChanged(settings.copy(crossfeedLevel = level)) },
+                        label = { Text(label) }
+                    )
+                }
             }
         }
     }
@@ -1122,6 +1216,7 @@ private fun equalizerPresetLabel(name: String): String = when (name) {
     "人声增强 (Vocal)" -> appString(R.string.eq_vocal)
     "耳语清晰 (Whisper Clarity)" -> appString(R.string.eq_asmr_whisper_clarity)
     "掏耳酥麻 (Ear Cleaning Tingle)" -> appString(R.string.eq_asmr_ear_cleaning)
+    "舔耳 (Ear Licking)" -> appString(R.string.eq_asmr_ear_licking)
     "温暖助眠 (Warm Sleep)" -> appString(R.string.eq_asmr_warm_sleep)
     "去底噪 (De-hiss)" -> appString(R.string.eq_asmr_dehiss)
     "去低频轰鸣 (De-rumble)" -> appString(R.string.eq_asmr_derumble)
