@@ -1381,6 +1381,6 @@
     <string name="fx_crossfeed_strong">强</string>
     <string name="sleep_timer_fade_hint">结束前 3 分钟会慢慢降低音量，再停止播放。</string>
     <string name="ui_privacy_mode">隐私模式</string>
-    <string name="ui_privacy_mode_summary">保护屏幕预览，隐藏播放详情</string>
-    <string name="ui_privacy_mode_explanation">阻止截图、录屏和最近任务预览，隐藏系统播放控件中的播放详情，并暂停应用外的浮动歌词。音频仍会继续播放。</string>
+    <string name="ui_privacy_mode_summary">隐藏播放详情和最近任务预览</string>
+    <string name="ui_privacy_mode_explanation">隐藏系统播放控件中的播放详情，并暂停应用外的浮动歌词。Android 13 及以上还会隐藏最近任务预览。音频仍会继续播放，截图和录屏照常可用。</string>
 </resources>

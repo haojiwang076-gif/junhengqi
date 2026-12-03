@@ -1381,6 +1381,6 @@
     <string name="fx_crossfeed_strong">Strong</string>
     <string name="sleep_timer_fade_hint">Volume fades out gradually over the last 3 minutes before playback stops.</string>
     <string name="ui_privacy_mode">Privacy mode</string>
-    <string name="ui_privacy_mode_summary">Protect screen previews and hide playback details</string>
-    <string name="ui_privacy_mode_explanation">Blocks screenshots, screen recording and recent-app previews. Hides playback details in system controls and pauses floating lyrics outside the app. Audio keeps playing.</string>
+    <string name="ui_privacy_mode_summary">Hide playback details and recent-app previews</string>
+    <string name="ui_privacy_mode_explanation">Hides playback details in system controls and pauses floating lyrics outside the app. On Android 13 and later, it also hides the recent-app preview. Audio keeps playing, and screenshots and screen recording stay available.</string>
 </resources>
