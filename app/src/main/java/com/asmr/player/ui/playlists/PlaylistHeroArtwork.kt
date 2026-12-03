@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.IntSize
 import com.asmr.player.cache.CachePolicy
 import com.asmr.player.cache.ImageCacheEntryPoint
 import com.asmr.player.ui.common.DiscPlaceholder
+import com.asmr.player.ui.common.LocalHideArtwork
 import com.asmr.player.ui.common.LocalPageAnimationsActive
 import com.asmr.player.ui.common.withPageAnimationClock
 import dagger.hilt.android.EntryPointAccessors
@@ -81,6 +82,10 @@ internal fun PlaylistHeroArtwork(
     modifier: Modifier = Modifier,
     previewModel: String = model,
 ) {
+    if (LocalHideArtwork.current) {
+        DiscPlaceholder(modifier, cornerRadius = 0)
+        return
+    }
     var requestSize by remember { mutableStateOf(IntSize.Zero) }
     val state = rememberPlaylistHeroArtwork(model, isActive, requestSize, previewModel)
     Box(

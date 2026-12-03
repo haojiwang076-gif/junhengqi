@@ -2,9 +2,11 @@ package com.asmr.player.ui.common
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -62,6 +64,29 @@ class ImagePreviewDialogTest {
         composeRule.onNodeWithTag(IMAGE_PREVIEW_CLOSE_TAG, useUnmergedTree = true).performClick()
 
         assertEquals(1, dismissCount)
+    }
+
+    @Test
+    fun hideArtworkDismissesAnOpenImagePreview() {
+        val hideArtwork = mutableStateOf(false)
+        var dismissCount = 0
+        composeRule.setContent {
+            AsmrPlayerTheme {
+                CompositionLocalProvider(LocalHideArtwork provides hideArtwork.value) {
+                    ImagePreviewDialog(
+                        request = ImagePreviewRequest(items = listOf(sampleItem("a"))),
+                        messageManager = MessageManager(),
+                        onDismiss = { dismissCount++ },
+                        pageContent = { _, _, _ -> Box(androidx.compose.ui.Modifier.fillMaxSize()) }
+                    )
+                }
+            }
+        }
+
+        composeRule.onNodeWithTag(IMAGE_PREVIEW_DIALOG_TAG, useUnmergedTree = true).assertExists()
+        composeRule.runOnIdle { hideArtwork.value = true }
+        composeRule.onNodeWithTag(IMAGE_PREVIEW_DIALOG_TAG, useUnmergedTree = true).assertDoesNotExist()
+        composeRule.runOnIdle { assertEquals(1, dismissCount) }
     }
 
     @Test

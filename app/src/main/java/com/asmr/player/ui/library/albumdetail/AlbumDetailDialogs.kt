@@ -49,6 +49,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 import androidx.compose.ui.draw.clip
+import com.asmr.player.ui.common.LocalHideArtwork
 import com.asmr.player.ui.common.RoundedTopSheet
 import com.asmr.player.ui.common.LocalVisibleAppMessages
 import com.asmr.player.ui.common.NonTouchableAppMessageOverlay
@@ -738,6 +739,11 @@ internal fun InlineVideoPlayer(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val artworkMode = if (LocalHideArtwork.current) {
+        PlayerView.ARTWORK_DISPLAY_MODE_OFF
+    } else {
+        PlayerView.ARTWORK_DISPLAY_MODE_FIT
+    }
     val player = remember(url) {
         ExoPlayer.Builder(context).build().apply {
             setMediaItem(MediaItem.fromUri(url))
@@ -752,12 +758,14 @@ internal fun InlineVideoPlayer(
         modifier = modifier,
         factory = {
             PlayerView(it).apply {
+                artworkDisplayMode = artworkMode
                 this.player = player
                 useController = true
                 resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT
             }
         },
         update = { view ->
+            view.artworkDisplayMode = artworkMode
             if (view.player !== player) view.player = player
         }
     )

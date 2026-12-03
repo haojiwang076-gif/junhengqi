@@ -66,6 +66,7 @@ import com.asmr.player.ui.common.AsmrShimmerPlaceholder
 import com.asmr.player.ui.common.LocalTabletLayout
 import com.asmr.player.ui.common.CvChipsSingleLine
 import com.asmr.player.ui.common.DiscPlaceholder
+import com.asmr.player.ui.common.LocalHideArtwork
 import com.asmr.player.ui.common.rememberCalmScrollableFlingBehavior
 import com.asmr.player.ui.theme.AsmrTheme
 import com.asmr.player.util.DlsiteAntiHotlink
@@ -342,6 +343,10 @@ private fun CloudSyncSelectionCandidateCover(
     candidate: DlsiteCloudSyncCandidate,
     modifier: Modifier = Modifier
 ) {
+    if (LocalHideArtwork.current) {
+        DiscPlaceholder(modifier, cornerRadius = 0)
+        return
+    }
     val context = LocalContext.current.applicationContext
     val manager = remember(context) {
         EntryPointAccessors.fromApplication(context, ImageCacheEntryPoint::class.java).imageCacheManager()

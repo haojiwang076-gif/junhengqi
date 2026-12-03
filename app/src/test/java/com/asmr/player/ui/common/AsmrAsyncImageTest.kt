@@ -7,12 +7,14 @@ import android.graphics.Color
 import android.os.Looper
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.IntSize
@@ -191,6 +193,38 @@ class AsmrAsyncImageTest {
         compose.runOnIdle { assertSame(loadedPainter, currentPainter) }
         assertEquals(0L, stats.snapshot().networkFetches)
         assertEquals(1L, failure.started.count)
+    }
+
+    @Test
+    fun hideArtworkRemovesCachedArtworkAndRestoresItWhenDisabled() {
+        val hideArtwork = mutableStateOf(false)
+        seedMemory(RemoteCover, RequestSize)
+        compose.setContent {
+            CompositionLocalProvider(LocalHideArtwork provides hideArtwork.value) {
+                AsmrAsyncImage(
+                    model = RemoteCover,
+                    contentDescription = "cover",
+                    modifier = Modifier.size(64.dp),
+                    requestSize = RequestSize,
+                    peekAnySizeForInitial = true,
+                    retainPainterDuringReload = true,
+                    fadeIn = false,
+                    onBitmapPainterState = { painter, _ -> currentPainter = painter },
+                )
+            }
+        }
+
+        await { currentPainter != null }
+        compose.onNodeWithContentDescription("cover").assertExists()
+
+        compose.runOnIdle { hideArtwork.value = true }
+        compose.onNodeWithContentDescription("cover").assertDoesNotExist()
+        compose.runOnIdle { assertNull(currentPainter) }
+
+        compose.runOnIdle { hideArtwork.value = false }
+        await { currentPainter != null }
+        compose.onNodeWithContentDescription("cover").assertExists()
+        assertEquals(0L, stats.snapshot().networkFetches)
     }
 
     private fun checkInvalidLocalSeed(delete: Boolean, retain: Boolean, original: Boolean) {

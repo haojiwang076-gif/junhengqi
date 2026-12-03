@@ -39,6 +39,7 @@ import androidx.media3.common.VideoSize
 import androidx.media3.ui.PlayerView
 import com.asmr.player.R
 import com.asmr.player.data.settings.LyricsPageSettings
+import com.asmr.player.ui.common.LocalHideArtwork
 import com.asmr.player.ui.common.AsmrAsyncImage
 import com.asmr.player.ui.common.HorizontalStereoSpectrum
 import com.asmr.player.ui.common.liquidGlass
@@ -433,6 +434,11 @@ private fun NowPlayingVideoPlayer(
     backdropColor: Color,
     modifier: Modifier = Modifier
 ) {
+    val artworkMode = if (LocalHideArtwork.current) {
+        PlayerView.ARTWORK_DISPLAY_MODE_OFF
+    } else {
+        PlayerView.ARTWORK_DISPLAY_MODE_FIT
+    }
     val playerViewHolder = remember { arrayOfNulls<PlayerView>(1) }
     val surfaceCallbackHolder = remember { arrayOfNulls<SurfaceHolder.Callback>(1) }
     val latestPlayer by rememberUpdatedState(player)
@@ -460,6 +466,7 @@ private fun NowPlayingVideoPlayer(
                     .inflate(R.layout.view_now_playing_video_player, null, false) as PlayerView
                 view.apply {
                     useController = false
+                    artworkDisplayMode = artworkMode
                     resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT
                     setKeepContentOnPlayerReset(true)
                     setBackgroundColor(backdropColor.toArgb())
@@ -491,6 +498,7 @@ private fun NowPlayingVideoPlayer(
                 view
             },
             update = { view ->
+                view.artworkDisplayMode = artworkMode
                 view.resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT
                 view.setBackgroundColor(backdropColor.toArgb())
                 view.setShutterBackgroundColor(backdropColor.toArgb())

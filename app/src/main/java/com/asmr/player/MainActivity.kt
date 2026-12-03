@@ -50,6 +50,7 @@ import com.asmr.player.ui.common.NonTouchableAppMessageOverlay
 import com.asmr.player.ui.common.PlayerModalSheet
 import com.asmr.player.ui.common.VisibleAppMessage
 import com.asmr.player.ui.common.LocalVisibleAppMessages
+import com.asmr.player.ui.common.LocalHideArtwork
 import com.asmr.player.ui.theme.HuePalette
 import com.asmr.player.ui.theme.DefaultBrandPrimaryDark
 import com.asmr.player.ui.theme.DefaultBrandPrimaryLight
@@ -70,6 +71,7 @@ import com.asmr.player.ui.common.OledBurnInProtectionBox
 import javax.inject.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 import androidx.lifecycle.lifecycleScope
@@ -119,19 +121,24 @@ class MainActivity : AppCompatActivity() {
         com.asmr.player.i18n.AppLanguage.refresh()
         lifecycleScope.launch {
             initialThemeBootstrapPreferences = settingsDataStore.loadThemeBootstrapPreferences()
+            val initialHideArtwork = settingsRepository.privacyModeEnabled.first()
             if (isFinishing || isDestroyed) return@launch
             val startRouteFromIntent = intent.getStringExtra("start_route")
             setAppContent(
-                startRouteFromIntent = startRouteFromIntent
+                startRouteFromIntent = startRouteFromIntent,
+                initialHideArtwork = initialHideArtwork
             )
         }
     }
 
     @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3WindowSizeClassApi::class)
     private fun setAppContent(
-        startRouteFromIntent: String?
+        startRouteFromIntent: String?,
+        initialHideArtwork: Boolean
     ) {
         setContent {
+            val hideArtwork by settingsRepository.privacyModeEnabled
+                .collectAsStateWithLifecycle(initialValue = initialHideArtwork)
             val windowSizeClass = calculateWindowSizeClass(this)
             val context = LocalContext.current
             val playerViewModel: PlayerViewModel = hiltViewModel()
@@ -193,7 +200,8 @@ class MainActivity : AppCompatActivity() {
                 ).imageCacheManager()
             }
 
-            LaunchedEffect(artworkUri) {
+            LaunchedEffect(artworkUri, hideArtwork) {
+                if (hideArtwork) return@LaunchedEffect
                 val uri = artworkUri ?: return@LaunchedEffect
                 runCatching {
                     cacheManager.loadImage(
@@ -423,17 +431,17 @@ class MainActivity : AppCompatActivity() {
 
             val transitionScope = rememberCoroutineScope()
             var themeTransitionSeq by remember { mutableLongStateOf(0L) }
-            var themeTransition by remember { mutableStateOf<ThemeTransitionRequest?>(null) }
-            var themeTransitionCapturePending by remember { mutableStateOf(false) }
+            var themeTransition by remember(hideArtwork) { mutableStateOf<ThemeTransitionRequest?>(null) }
+            var themeTransitionCapturePending by remember(hideArtwork) { mutableStateOf(false) }
             val currentMode by rememberUpdatedState(mode)
-            val themeTransitionTrigger: (ThemeTransitionTriggerRequest) -> Unit = remember {
+            val themeTransitionTrigger: (ThemeTransitionTriggerRequest) -> Unit = remember(hideArtwork) {
                 { triggerReq ->
                     if (themeTransition == null && !themeTransitionCapturePending) {
                         themeTransitionCapturePending = true
                         transitionScope.launch {
                             try {
                                 val oldMode = currentMode
-                                val bitmap = captureThemeTransitionBitmap(this@MainActivity.window)
+                                val bitmap = if (hideArtwork) null else captureThemeTransitionBitmap(this@MainActivity.window)
                                 if (themeTransition != null) return@launch
                                 themeTransition = ThemeTransitionRequest(
                                     origin = triggerReq.origin,
@@ -451,7 +459,10 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
-            CompositionLocalProvider(LocalThemeTransitionTrigger provides themeTransitionTrigger) {
+            CompositionLocalProvider(
+                LocalThemeTransitionTrigger provides themeTransitionTrigger,
+                LocalHideArtwork provides hideArtwork
+            ) {
             AsmrPlayerTheme(mode = mode, hue = globalHue) {
                 var showSplash by rememberSaveable { mutableStateOf(true) }
                 var contentReady by remember { mutableStateOf(false) }
@@ -475,7 +486,7 @@ class MainActivity : AppCompatActivity() {
                         onShowSleepTimer = { overlaySheet = OverlaySheet.SleepTimer },
                         onContentReady = { contentReady = true },
                         playerBackgroundMode = playerBackgroundMode,
-                        coverBackgroundEnabled = coverBackgroundEnabled,
+                        coverBackgroundEnabled = coverBackgroundEnabled && !hideArtwork,
                         dynamicFlowingBackgroundEnabled = dynamicFlowingBackgroundEnabled,
                         coverBackgroundClarity = coverBackgroundClarity,
                         coverPreviewMode = coverPreviewMode,

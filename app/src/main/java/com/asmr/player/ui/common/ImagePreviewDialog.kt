@@ -159,6 +159,10 @@ internal fun ImagePreviewDialog(
         ImagePreviewPage(item = item, state = state, onStateChange = onStateChange)
     }
 ) {
+    if (LocalHideArtwork.current) {
+        LaunchedEffect(Unit) { onDismiss() }
+        return
+    }
     val normalizedRequest = remember(request) { request.normalized() } ?: return
     val items = normalizedRequest.items
     val context = LocalContext.current

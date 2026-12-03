@@ -64,6 +64,16 @@ fun AsmrAsyncImage(
     loadAtOriginalSize: Boolean = false,
     onBitmapPainterState: ((BitmapPainter?, State<Float>) -> Unit)? = null,
 ) {
+    if (LocalHideArtwork.current) {
+        if (onBitmapPainterState != null) {
+            val observer by rememberUpdatedState(onBitmapPainterState)
+            val hiddenAlpha = remember { mutableStateOf(0f) }
+            LaunchedEffect(Unit) { observer(null, hiddenAlpha) }
+        }
+        DiscPlaceholder(modifier, cornerRadius = placeholderCornerRadius)
+        return
+    }
+
     val normalizedModel = remember(model) { normalizeImageModel(model) }
     if (normalizedModel == null) {
         empty(modifier)

@@ -15,6 +15,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.asmr.player.data.settings.PlayerBackgroundMode
+import com.asmr.player.ui.common.LocalHideArtwork
 
 @Composable
 fun CoverArtworkBackground(
@@ -30,6 +31,10 @@ fun CoverArtworkBackground(
     tintBaseColor: Color = overlayBaseColor,
     isDark: Boolean
 ) {
+    if (LocalHideArtwork.current) {
+        Box(Modifier.fillMaxSize().background(overlayBaseColor))
+        return
+    }
     if (backgroundMode != PlayerBackgroundMode.Theme || !coverEnabled) {
         Box(Modifier.fillMaxSize().background(overlayBaseColor))
     }

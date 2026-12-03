@@ -8,6 +8,7 @@ import com.asmr.player.domain.model.originalTagForDisplay
 import com.asmr.player.util.AlbumWorkNo
 import com.asmr.player.data.remote.crawler.AlbumResourceSource
 
+import com.asmr.player.ui.common.LocalHideArtwork
 import com.asmr.player.ui.common.ThemedDropdownMenuPositionProvider
 import com.asmr.player.ui.common.formatCvNames
 
@@ -2677,7 +2678,8 @@ private fun AlbumDetailHeroBackground(
 ) {
     val coverSource = rememberStableAlbumHeroCoverSource(album, coverSessionKey)
     val imageModel = rememberAlbumCoverImageModel(coverSource)
-    var blurSource by remember(imageModel) {
+    val hideArtwork = LocalHideArtwork.current
+    var blurSource by remember(imageModel, hideArtwork) {
         mutableStateOf<AlbumHeroBlurSource?>(null)
     }
     val density = LocalDensity.current
@@ -2814,6 +2816,7 @@ private fun AlbumDetailHeroBackground(
                     .clipToBounds()
                     .then(legacyBlurModifier)
                     .drawWithCache {
+                        if (hideArtwork) return@drawWithCache onDrawBehind { }
                         val rampStartY = (size.height - blurRampHeightPx).coerceAtLeast(0f)
                         val stops = (0..6).map { i ->
                             val t = i / 6f

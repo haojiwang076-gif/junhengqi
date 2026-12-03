@@ -1,6 +1,7 @@
 package com.asmr.player.ui.common
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -20,7 +21,13 @@ fun DiscPlaceholder(
     modifier: Modifier = Modifier,
     cornerRadius: Int = 6
 ) {
-    val placeholderRes = if (AsmrTheme.colorScheme.isDark) {
+    val shape = RoundedCornerShape(cornerRadius.dp)
+    val colors = AsmrTheme.colorScheme
+    if (LocalHideArtwork.current) {
+        Box(modifier.background(colors.surfaceVariant, shape))
+        return
+    }
+    val placeholderRes = if (colors.isDark) {
         R.drawable.image_empty_dark
     } else {
         R.drawable.image_empty_light
@@ -34,7 +41,7 @@ fun DiscPlaceholder(
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(cornerRadius.dp))
+            .clip(shape)
     ) {
         Image(
             painter = placeholderPainter,
