@@ -6,10 +6,9 @@ import com.asmr.player.R
 import com.asmr.player.ui.common.formatStoredArtist
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -24,6 +23,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -68,9 +68,7 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
@@ -84,6 +82,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.media3.common.MediaItem
 import com.asmr.player.ui.common.AsmrAsyncImage
 import com.asmr.player.ui.common.NoImageLoadingIndicator
+import com.asmr.player.ui.common.glassPressFeedback
+import com.asmr.player.ui.common.liquidGlass
 import com.asmr.player.ui.theme.AsmrTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -168,11 +168,7 @@ fun MiniPlayer(
     val coverSize = (if (largeLayout) 60.dp else 52.dp) * resolvedCompactScale
     val coverInset = 2.dp * resolvedCompactScale
     val expandedEndCornerRadius = (if (largeLayout) 26.dp else 22.dp) * resolvedCompactScale
-    val miniPlayerBorderColor = if (colorScheme.isDark) {
-        Color.White.copy(alpha = 0.14f)
-    } else {
-        colorScheme.primaryStrong.copy(alpha = 0.14f)
-    }
+    val playbackInteraction = remember { MutableInteractionSource() }
     val playFeedbackProgress = remember { Animatable(1f) }
 
     LaunchedEffect(playFeedbackSignal) {
@@ -210,17 +206,13 @@ fun MiniPlayer(
         targetState = displayMode,
         modifier = modifier,
         transitionSpec = {
-            fadeIn(
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioNoBouncy,
-                    stiffness = Spring.StiffnessMediumLow
-                )
-            ) togetherWith fadeOut(
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioNoBouncy,
-                    stiffness = Spring.StiffnessMediumLow
-                )
-            ) using SizeTransform(clip = false)
+            val direction = if (targetState == MiniPlayerDisplayMode.Expanded) 1 else -1
+            (fadeIn(tween(220, delayMillis = 35)) +
+                slideInHorizontally(tween(260, easing = FastOutSlowInEasing)) { direction * it / 10 })
+                .togetherWith(
+                    fadeOut(tween(130)) +
+                        slideOutHorizontally(tween(180, easing = FastOutSlowInEasing)) { -direction * it / 12 }
+                ) using null
         },
         label = "miniPlayerMode"
     ) { mode ->
@@ -255,13 +247,6 @@ fun MiniPlayer(
                         topEnd = expandedEndCornerRadius,
                         bottomEnd = expandedEndCornerRadius
                     )
-                    val expandedContainerColor = lerp(
-                        colorScheme.surface,
-                        colorScheme.primarySoft,
-                        if (colorScheme.isDark) 0.05f else 0.08f
-                    ).copy(alpha = if (colorScheme.isDark) 0.93f else 0.95f)
-                        .compositeOver(colorScheme.background)
-
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -306,7 +291,7 @@ fun MiniPlayer(
                         Box(
                             modifier = Modifier
                                 .matchParentSize()
-                                .background(expandedContainerColor, expandedShape)
+                                .liquidGlass(expandedShape)
                         )
                         Row(
                             modifier = Modifier
@@ -399,15 +384,18 @@ fun MiniPlayer(
                                             optimisticIsPlaying = shouldPlay
                                             if (shouldPlay) viewModel.play() else viewModel.pause()
                                         },
-                                        modifier = Modifier.size(controlsButtonSize)
+                                        modifier = Modifier.size(controlsButtonSize),
+                                        interactionSource = playbackInteraction
                                     ) {
                                         Icon(
-                                        imageVector = if (isPlayingEffective) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                                        contentDescription = null,
-                                        tint = colorScheme.primary,
-                                        modifier = Modifier.size(playbackIconSize)
-                                    )
-                                }
+                                            imageVector = if (isPlayingEffective) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                                            contentDescription = appString(
+                                                if (isPlayingEffective) R.string.ui_pause else R.string.ui_play
+                                            ),
+                                            tint = colorScheme.primary,
+                                            modifier = Modifier.size(playbackIconSize).glassPressFeedback(playbackInteraction)
+                                        )
+                                    }
                                     IconButton(
                                         onClick = onOpenQueue,
                                         modifier = Modifier.size(controlsButtonSize)
@@ -487,15 +475,6 @@ fun MiniPlayer(
                                 }
                         )
                     }
-                    Box(
-                        modifier = Modifier
-                            .matchParentSize()
-                            .border(
-                                width = 1.dp,
-                                color = miniPlayerBorderColor,
-                                shape = expandedShape
-                            )
-                    )
                 }
             }
         }

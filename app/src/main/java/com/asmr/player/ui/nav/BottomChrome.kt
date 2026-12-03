@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Favorite
@@ -50,14 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -66,6 +60,8 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.asmr.player.ui.common.consumeTapThrough
+import com.asmr.player.ui.common.glassPressFeedback
+import com.asmr.player.ui.common.liquidGlass
 import com.asmr.player.ui.player.MiniPlayer
 import com.asmr.player.ui.player.MiniPlayerDisplayMode
 import com.asmr.player.ui.theme.AsmrTheme
@@ -81,7 +77,6 @@ private val BottomNavBarHeight = 60.dp
 private val BottomNavBarHeightLarge = 68.dp
 private val BottomNavBarCornerRadius = 30.dp
 private val BottomNavBarCornerRadiusLarge = 34.dp
-private val BottomNavBorderWidth = 1.dp
 private const val BottomNavExpandedSlotCount = 5
 private val BottomNavCollapsedWidth = 64.dp
 private val BottomNavCollapsedWidthLarge = 76.dp
@@ -539,7 +534,6 @@ private fun BottomNavigationPill(
     onNavigate: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colorScheme = AsmrTheme.colorScheme
     val resolvedSelectionProgresses = remember(activeRoute, selectionProgresses) {
         if (selectionProgresses.isEmpty()) {
             mapOf(activeRoute to 1f)
@@ -557,14 +551,6 @@ private fun BottomNavigationPill(
                 ?.key
                 ?: activeRoute
         }
-    }
-    val containerColor = colorScheme.primarySoft
-        .copy(alpha = if (colorScheme.isDark) 0.05f else 0.08f)
-        .compositeOver(colorScheme.surface)
-    val borderColor = if (colorScheme.isDark) {
-        Color.White.copy(alpha = 0.14f)
-    } else {
-        colorScheme.primaryStrong.copy(alpha = 0.14f)
     }
     val activeItem = navItems.firstOrNull { it.route == layoutFocusRoute } ?: navItems.firstOrNull()
     val navGroups = remember(navItems) {
@@ -637,31 +623,7 @@ private fun BottomNavigationPill(
                 stateDescription = if (expanded) "expanded" else "collapsed"
             }
             .graphicsLayer { clip = false }
-            .drawBehind {
-                val drawBarHeightPx = metrics.barHeight.toPx()
-                val drawBarRadiusPx = metrics.barCornerRadius.toPx()
-                val borderStroke = Stroke(
-                    width = BottomNavBorderWidth.toPx(),
-                    join = StrokeJoin.Round,
-                    cap = StrokeCap.Round
-                )
-                val topLeft = Offset(0f, size.height - drawBarHeightPx)
-                val barSize = Size(size.width, drawBarHeightPx)
-                val cornerRadius = CornerRadius(drawBarRadiusPx, drawBarRadiusPx)
-                drawRoundRect(
-                    color = containerColor,
-                    topLeft = topLeft,
-                    size = barSize,
-                    cornerRadius = cornerRadius
-                )
-                drawRoundRect(
-                    color = borderColor,
-                    topLeft = topLeft,
-                    size = barSize,
-                    cornerRadius = cornerRadius,
-                    style = borderStroke
-                )
-            }
+            .liquidGlass(RoundedCornerShape(metrics.barCornerRadius))
     ) {
         Box(
             modifier = Modifier
@@ -791,9 +753,6 @@ private fun BottomNavItemChip(
         Box(
             modifier = Modifier
                 .size(metrics.chipSize)
-                .drawBehind {
-                    drawCircle(resolveBottomNavItemContainerColor(activeContainer, resolvedSelectedProgress.value))
-                }
                 .clip(CircleShape)
                 // ElevatedCard's state layer can briefly show a polygonal highlight during
                 // selection transitions on some devices. Use a plain circular surface instead.
@@ -802,7 +761,11 @@ private fun BottomNavItemChip(
                     interactionSource = interactionSource,
                     indication = null,
                     onClick = onClick
-                ),
+                )
+                .glassPressFeedback(interactionSource)
+                .drawBehind {
+                    drawCircle(resolveBottomNavItemContainerColor(activeContainer, resolvedSelectedProgress.value))
+                },
             contentAlignment = Alignment.Center
         ) {
             AnimatedContent(

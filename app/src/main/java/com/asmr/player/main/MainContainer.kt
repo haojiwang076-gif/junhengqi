@@ -4,6 +4,9 @@ import com.asmr.player.domain.model.CollectedSearchSource
 import com.asmr.player.i18n.appString
 import com.asmr.player.R
 
+import com.asmr.player.ui.common.LocalLiquidGlassBackdrop
+import com.asmr.player.ui.common.liquidGlassSource
+import com.asmr.player.ui.common.rememberLiquidGlassBackdrop
 import com.asmr.player.ui.common.LocalAlbumCoverShadowCache
 import com.asmr.player.ui.common.rememberAlbumCoverShadowCache
 
@@ -1673,6 +1676,7 @@ fun MainContainer(
         val miniPlayerHasContent = hasCurrentMediaItem
         val miniPlayerVisible = miniPlayerHasContent && !nowPlayingVisible
         val bottomChromeVisible = !nowPlayingVisible
+        val glassBackdrop = rememberLiquidGlassBackdrop(bottomChromeVisible && (!useTabletRail || miniPlayerVisible))
         // 专辑详情始终覆盖在主页面之上；让底层顶栏/页面 active 标记在整个详情生命周期内
         // 保持稳定，退出时只更新必要的详情页位移和裁剪，不在同一帧重建整套主页面 chrome。
         val currentScreenIsPrimary = currentPrimaryRoute != null ||
@@ -2021,12 +2025,15 @@ fun MainContainer(
             LocalBottomOverlayPadding provides (if (useTabletRail) tabletBottomPadding else bottomOverlayPadding),
             LocalTabletLayout provides TabletLayout(!isPhone, configuration.screenWidthDp.dp - tabletRailInset, configuration.screenHeightDp.dp),
             LocalPageTranslationHeader provides pageTranslationHeader,
+            LocalLiquidGlassBackdrop provides glassBackdrop,
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(resolveMainPageBackgroundColor(colorScheme))
-            ) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .liquidGlassSource(glassBackdrop)
+                        .background(resolveMainPageBackgroundColor(colorScheme))
+                ) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -3086,6 +3093,8 @@ fun MainContainer(
                     onIgnoreAll = ignoreAllHandler
                 )
             }
+
+                }
 
         if (useTabletRail && !nowPlayingVisible) {
             TabletNavigationRail(

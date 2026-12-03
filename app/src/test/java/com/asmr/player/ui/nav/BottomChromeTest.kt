@@ -502,7 +502,7 @@ class BottomChromeTest {
             composeRule.waitForIdle()
             val inactiveWidth = navIconWidth("在线搜索")
             assertTrue(inactiveWidth > 0f)
-            assertEquals(inactiveWidth * 1.16f, navIconWidth("本地库"), 0.2f)
+            assertEquals(inactiveWidth * 1.16f, navIconWidth("主页"), 0.2f)
 
             composeRule.runOnIdle {
                 activeRoute.value = Routes.Search
@@ -520,7 +520,7 @@ class BottomChromeTest {
 
             composeRule.mainClock.advanceTimeBy(400)
             assertEquals(inactiveWidth * 1.16f, navIconWidth("在线搜索"), 0.2f)
-            assertEquals(inactiveWidth, navIconWidth("本地库"), 0.2f)
+            assertEquals(inactiveWidth, navIconWidth("主页"), 0.2f)
         } finally {
             composeRule.mainClock.autoAdvance = true
             composeRule.waitForIdle()
@@ -568,7 +568,7 @@ class BottomChromeTest {
             composeRule.waitForIdle()
             val earlyGestureWidth = navIconWidth("在线搜索")
             assertTrue(earlyGestureWidth > inactiveWidth)
-            assertTrue(navIconWidth("本地库") > inactiveWidth)
+            assertTrue(navIconWidth("主页") > inactiveWidth)
 
             composeRule.runOnIdle {
                 activeRoute.value = Routes.Search
