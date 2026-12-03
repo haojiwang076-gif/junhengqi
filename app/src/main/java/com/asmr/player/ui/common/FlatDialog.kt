@@ -59,6 +59,7 @@ fun FlatActionDialog(
     if (actions.isEmpty()) return
 
     val colorScheme = AsmrTheme.colorScheme
+    val shape = RoundedCornerShape(18.dp)
     Dialog(
         onDismissRequest = onDismissRequest,
         properties = properties,
@@ -67,8 +68,8 @@ fun FlatActionDialog(
             modifier = modifier
                 .widthIn(max = 380.dp)
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
-                .background(colorScheme.surface)
+                .liquidGlass(shape, useBackdrop = false)
+                .clip(shape)
                 .padding(top = 22.dp, bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {

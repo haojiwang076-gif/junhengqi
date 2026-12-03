@@ -62,6 +62,29 @@ class SettingsRepositoryTest {
     }
 
     @Test
+    fun privacyModeOverridesPlaybackPresentationWithoutChangingSavedPreferences() = runBlocking {
+        assertFalse(repository.privacyModeEnabled.first())
+        dataStore.edit { it[SettingsKeys.FLOATING_LYRICS_ENABLED] = true }
+
+        repository.setPrivacyModeEnabled(true)
+        val reopened = SettingsRepository(dataStore)
+        assertTrue(reopened.privacyModeEnabled.first())
+        assertEquals(PlaybackPresentationSettings(true, false), reopened.playbackPresentationSettings.first())
+        assertTrue(reopened.loadPlaybackRuntimeSettings().sfwHideSystemControls)
+        assertFalse(reopened.loadPlaybackRuntimeSettings().floatingLyricsEnabled)
+        assertTrue(reopened.floatingLyricsEnabled.first())
+        assertFalse(reopened.sfwHideSystemControls.first())
+
+        reopened.setSfwHideSystemControls(true)
+        reopened.setPrivacyModeEnabled(false)
+        assertFalse(repository.privacyModeEnabled.first())
+        assertEquals(PlaybackPresentationSettings(true, true), repository.playbackPresentationSettings.first())
+
+        repository.setSfwHideSystemControls(false)
+        assertEquals(PlaybackPresentationSettings(false, true), repository.playbackPresentationSettings.first())
+    }
+
+    @Test
     fun setAsmrOneSite_persistsBackupSelection() = runBlocking {
         repository.setAsmrOneSite(-1)
 

@@ -249,6 +249,9 @@ class SettingsViewModel @Inject constructor(
     val sfwHideSystemControls: StateFlow<Boolean> = settingsRepository.sfwHideSystemControls
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
+    val privacyModeEnabled: StateFlow<Boolean> = settingsRepository.privacyModeEnabled
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
     val searchBlockedKeywords: StateFlow<List<String>> = settingsRepository.searchBlockedKeywords
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
@@ -370,6 +373,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setSfwHideSystemControls(enabled: Boolean) {
         viewModelScope.launch { settingsRepository.setSfwHideSystemControls(enabled) }
+    }
+
+    fun setPrivacyModeEnabled(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setPrivacyModeEnabled(enabled) }
     }
 
     fun addSearchBlockedKeyword(keyword: String) {

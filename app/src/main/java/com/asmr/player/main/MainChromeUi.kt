@@ -2,6 +2,7 @@ package com.asmr.player
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -22,6 +23,7 @@ import com.asmr.player.service.AudioOutputRouteKind
 
 import com.asmr.player.playback.AppVolume
 import com.asmr.player.ui.common.AppVolumeVerticalSlider
+import com.asmr.player.ui.common.liquidGlass
 
 @Composable
 internal fun HardwareVolumeOverlay(
@@ -45,9 +47,10 @@ internal fun HardwareVolumeOverlay(
             .padding(12.dp)
             .graphicsLayer { clip = false }
     ) {
+        val shape = RoundedCornerShape(22.dp)
         Surface(
-            shape = RoundedCornerShape(22.dp),
-            color = colorScheme.surface.copy(alpha = if (colorScheme.isDark) 0.92f else 0.96f),
+            shape = shape,
+            color = Color.Transparent,
             contentColor = colorScheme.onSurface,
             shadowElevation = if (colorScheme.isDark) 0.dp else 10.dp,
             tonalElevation = 0.dp
@@ -55,6 +58,7 @@ internal fun HardwareVolumeOverlay(
             Column(
                 modifier = Modifier
                     .width(88.dp)
+                    .liquidGlass(shape)
                     .padding(horizontal = 14.dp, vertical = 18.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(10.dp)

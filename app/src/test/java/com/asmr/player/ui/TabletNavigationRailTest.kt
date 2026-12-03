@@ -46,7 +46,7 @@ class TabletNavigationRailTest {
                 }
             }
         }
-        listOf("本地库", "在线搜索", "热门收听", "我的收藏", "我的列表", "我的分组", "ASMR 看板", "设置").forEach {
+        listOf("主页", "在线搜索", "热门收听", "我的收藏", "我的列表", "我的分组", "ASMR 看板", "设置").forEach {
             composeRule.onNodeWithTag("tabletNavigation:$it").assertIsDisplayed()
         }
         val railBounds = composeRule.onRoot().getUnclippedBoundsInRoot()
@@ -56,7 +56,7 @@ class TabletNavigationRailTest {
         composeRule.onNodeWithText("更多").assertDoesNotExist()
         composeRule.onNodeWithText("Eara").assertIsDisplayed()
         val brandBounds = composeRule.onNodeWithTag("tabletBrand").getUnclippedBoundsInRoot()
-        val firstNavigationBounds = composeRule.onNodeWithTag("tabletNavigation:本地库").getUnclippedBoundsInRoot()
+        val firstNavigationBounds = composeRule.onNodeWithTag("tabletNavigation:主页").getUnclippedBoundsInRoot()
         assertTrue("品牌标识应位于导航项上方", brandBounds.bottom <= firstNavigationBounds.top)
         composeRule.onNodeWithText("任务管理").assertDoesNotExist()
         val labelLayouts = mutableListOf<TextLayoutResult>()

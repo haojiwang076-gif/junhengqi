@@ -1,6 +1,8 @@
 package com.asmr.player.ui.common
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.asPaddingValues
@@ -8,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -82,11 +85,16 @@ internal fun EaraTopBarContainer(
 internal fun EaraTopBarIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    containerColor: Color = AsmrTheme.colorScheme.surface.copy(alpha = 0.38f),
     content: @Composable () -> Unit
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
     IconButton(
         onClick = onClick,
-        modifier = modifier.size(40.dp),
-        content = content
-    )
+        modifier = modifier.size(40.dp)
+            .liquidGlass(CircleShape, containerColor, useBackdrop = false),
+        interactionSource = interactionSource
+    ) {
+        Box(Modifier.glassPressFeedback(interactionSource)) { content() }
+    }
 }

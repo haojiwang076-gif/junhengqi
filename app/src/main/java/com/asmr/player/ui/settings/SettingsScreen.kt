@@ -122,6 +122,7 @@ import com.asmr.player.ui.common.FlatDialogActionTone
 import com.asmr.player.ui.theme.AsmrTheme
 import com.asmr.player.ui.common.LocalBottomOverlayPadding
 import com.asmr.player.ui.common.rememberCalmScrollableFlingBehavior
+import com.asmr.player.ui.common.liquidGlass
 import com.asmr.player.ui.common.resolveMainPageBackgroundColor
 import com.asmr.player.ui.common.smoothScrollToTop
 import com.asmr.player.ui.common.withAddedBottomPadding
@@ -146,6 +147,7 @@ private enum class SettingsSection(
     LocalLibrary( { appString(R.string.ui_library) }, { appString(R.string.ui_manage_scan_directories_refresh_local_content_and_synchronize) }, { Icons.Rounded.Folder }),
     BlockedKeywords( { appString(R.string.ui_blocked_keywords) }, { appString(R.string.ui_filter_keywords_you_don_t_want_to_see) }, { Icons.Rounded.Block }),
     Appearance( { appString(R.string.ui_appearance) }, { appString(R.string.ui_adjust_theme_theme_color_and_playback_page_background) }, { Icons.Rounded.Palette }),
+    Privacy( { appString(R.string.ui_privacy_mode) }, { appString(R.string.ui_privacy_mode_summary) }, { Icons.Rounded.VisibilityOff }),
     Playback( { appString(R.string.ui_playback) }, { appString(R.string.ui_manage_audio_output_and_fades) }, { Icons.Rounded.Headphones }),
     Lyrics( { appString(R.string.ui_lyrics) }, { appString(R.string.ui_configure_the_display_effect_of_lyrics_page_and) }, { Icons.Rounded.Lyrics }),
     Translation( { appString(R.string.ui_language_and_translation) }, { appString(R.string.ui_manage_page_translation_subtitle_models_and_translation_apis) }, { Icons.Rounded.Translate }),
@@ -231,6 +233,9 @@ fun SettingsScreen(
     val pauseOnOtherAudio by viewModel.pauseOnOtherAudio.collectAsStateWhileActive(playbackDataActive)
     val playFadeInMs by viewModel.playFadeInMs.collectAsStateWhileActive(playbackDataActive)
     val pauseFadeOutMs by viewModel.pauseFadeOutMs.collectAsStateWhileActive(playbackDataActive)
+    val privacyModeEnabled by viewModel.privacyModeEnabled.collectAsStateWhileActive(
+        isDataActive && effectiveSection == SettingsSection.Privacy
+    )
     val sfwHideSystemControls by viewModel.sfwHideSystemControls.collectAsStateWhileActive(playbackDataActive)
     val searchBlockedKeywords by viewModel.searchBlockedKeywords.collectAsStateWhileActive(blockedKeywordsDataActive)
     val networkRouteSettings by viewModel.networkRouteSettings.collectAsStateWhileActive(supportStatusDataActive)
@@ -835,6 +840,23 @@ fun SettingsScreen(
                         }
                     }
                 }
+                }
+
+                if (currentSection == SettingsSection.Privacy) {
+                    item(key = "group:privacy") {
+                        SettingsDetailCard {
+                            SettingsToggleRow(
+                                text = appString(R.string.ui_privacy_mode),
+                                checked = privacyModeEnabled,
+                                onCheckedChange = viewModel::setPrivacyModeEnabled,
+                            )
+                            Text(
+                                text = appString(R.string.ui_privacy_mode_explanation),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colorScheme.textSecondary,
+                            )
+                        }
+                    }
                 }
 
                 if (currentSection == SettingsSection.Playback) {
@@ -2367,11 +2389,12 @@ private fun SettingsSectionsPanel(
     onSectionClick: (SettingsSection) -> Unit,
 ) {
     val colorScheme = AsmrTheme.colorScheme
+    val shape = RoundedCornerShape(16.dp)
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = shape,
         color = Color.Transparent,
         contentColor = colorScheme.onSurface,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().liquidGlass(shape, useBackdrop = false),
     ) {
         Column {
             SettingsSection.entries.forEachIndexed { index, section ->
@@ -2497,11 +2520,12 @@ private fun SettingsDetailCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colorScheme = AsmrTheme.colorScheme
+    val shape = RoundedCornerShape(16.dp)
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = shape,
         color = Color.Transparent,
         contentColor = colorScheme.onSurface,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().liquidGlass(shape, useBackdrop = false),
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),

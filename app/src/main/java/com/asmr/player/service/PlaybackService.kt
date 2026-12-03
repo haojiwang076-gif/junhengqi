@@ -641,16 +641,6 @@ class PlaybackService : MediaSessionService() {
         }
 
         serviceScope.launch {
-            settingsRepository.floatingLyricsEnabled.collect { enabled ->
-                floatingLyricsEnabled = enabled
-                if (!enabled) {
-                    overlay?.hide()
-                } else {
-                    lastLyricIndex = Int.MIN_VALUE
-                }
-            }
-        }
-        serviceScope.launch {
             combine(
                 settingsRepository.floatingLyricsSettings.distinctUntilChanged(),
                 settingsDataStore.nowPlayingLyricsSettings.distinctUntilChanged()
@@ -700,14 +690,21 @@ class PlaybackService : MediaSessionService() {
             }
         }
         serviceScope.launch {
-            settingsRepository.sfwHideSystemControls.collectLatest { hide ->
-                val stateChanged = sfwHideSystemControlsEnabled != hide
-                sfwHideSystemControlsEnabled = hide
-                notificationProvider?.setHideSystemControls(hide)
-                if (stateChanged) {
+            settingsRepository.playbackPresentationSettings.collect { presentation ->
+                if (floatingLyricsEnabled != presentation.showFloatingLyrics) {
+                    floatingLyricsEnabled = presentation.showFloatingLyrics
+                    if (floatingLyricsEnabled) {
+                        lastLyricIndex = Int.MIN_VALUE
+                    } else {
+                        overlay?.hide()
+                    }
+                }
+
+                if (sfwHideSystemControlsEnabled != presentation.hideSystemControls) {
+                    sfwHideSystemControlsEnabled = presentation.hideSystemControls
+                    notificationProvider?.setHideSystemControls(presentation.hideSystemControls)
                     refreshMediaNotificationControllerRegistration()
                 }
-                syncMediaNotificationControllerState()
                 refreshMediaNotification()
             }
         }

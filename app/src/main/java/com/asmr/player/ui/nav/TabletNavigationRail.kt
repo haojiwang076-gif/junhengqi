@@ -2,9 +2,9 @@ package com.asmr.player.ui.nav
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import com.asmr.player.ui.common.StableWindowInsets
-import com.asmr.player.ui.common.resolveMainPageBackgroundColor
+import com.asmr.player.ui.common.liquidGlass
 import com.asmr.player.ui.theme.AsmrTheme
 
 val TabletNavigationRailWidth = 88.dp
@@ -45,20 +45,11 @@ fun TabletNavigationRail(
 ) {
     val colors = AsmrTheme.colorScheme
     val navItems = remember { bottomChromeNavItems() }
+    val shape = RoundedCornerShape(topEnd = 20.dp, bottomEnd = 20.dp)
     Column(
         modifier.semantics { testTagsAsResourceId = true }.width(TabletNavigationRailWidth).fillMaxHeight()
-            .shadow(elevation = 6.dp, clip = false)
-            .background(resolveMainPageBackgroundColor(colors))
-            .drawBehind {
-                if (colors.isDark) {
-                    val edgeWidth = 1.dp.toPx()
-                    drawRect(
-                        color = colors.onSurface.copy(alpha = 0.18f),
-                        topLeft = Offset(size.width - edgeWidth, 0f),
-                        size = Size(edgeWidth, size.height),
-                    )
-                }
-            }
+            .shadow(elevation = 6.dp, shape = shape, clip = false)
+            .liquidGlass(shape, useBackdrop = false)
             .windowInsetsPadding(StableWindowInsets.statusBars.union(StableWindowInsets.navigationBars).only(WindowInsetsSides.Vertical))
             .padding(top = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

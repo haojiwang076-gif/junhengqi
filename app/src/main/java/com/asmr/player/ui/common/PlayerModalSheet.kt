@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -34,6 +35,7 @@ internal fun PlayerModalSheet(
 ) {
     val configuration = LocalConfiguration.current
     val maxHeight = playerModalSheetMaxHeightDp(configuration.screenHeightDp).dp
+    val shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
 
     Box(
         modifier = Modifier
@@ -46,7 +48,9 @@ internal fun PlayerModalSheet(
             onDismissRequest = onDismissRequest,
             sheetMaxWidth = if (LocalTabletLayout.current.isTablet) 560.dp else 640.dp,
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            containerColor = containerColor,
+            modifier = Modifier.liquidGlass(shape, containerColor = containerColor.copy(alpha = 0.96f), useBackdrop = false),
+            shape = shape,
+            containerColor = Color.Transparent,
             contentColor = contentColor,
             scrimColor = Color.Transparent,
             windowInsets = WindowInsets(0, 0, 0, 0)

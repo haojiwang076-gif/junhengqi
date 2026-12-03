@@ -1,7 +1,9 @@
 package com.asmr.player
 
+import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
+import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -69,6 +71,7 @@ import com.asmr.player.ui.common.OledBurnInProtectionBox
 import javax.inject.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 import androidx.lifecycle.lifecycleScope
@@ -106,14 +109,26 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Keep the window secure until the persisted preference is known.
+        setPrivacyWindowProtection(true)
         com.asmr.player.i18n.AppLanguage.refresh()
         lifecycleScope.launch {
+            setPrivacyWindowProtection(settingsRepository.privacyModeEnabled.first())
+            launch { settingsRepository.privacyModeEnabled.collect(::setPrivacyWindowProtection) }
             initialThemeBootstrapPreferences = settingsDataStore.loadThemeBootstrapPreferences()
             if (isFinishing || isDestroyed) return@launch
             val startRouteFromIntent = intent.getStringExtra("start_route")
             setAppContent(
                 startRouteFromIntent = startRouteFromIntent
             )
+        }
+    }
+
+    private fun setPrivacyWindowProtection(enabled: Boolean) {
+        val secureFlag = WindowManager.LayoutParams.FLAG_SECURE
+        window.setFlags(if (enabled) secureFlag else 0, secureFlag)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            setRecentsScreenshotEnabled(!enabled)
         }
     }
 

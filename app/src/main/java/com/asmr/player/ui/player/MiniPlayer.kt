@@ -511,6 +511,11 @@ private fun MiniPlayerCoverOnly(
     ) {
         Box(
             modifier = Modifier
+                .matchParentSize()
+                .liquidGlass(CircleShape)
+        )
+        Box(
+            modifier = Modifier
                 .size(coverSize)
                 .graphicsLayer {
                     val emphasis = miniPlayerPlayFeedbackEmphasis(playFeedbackProgress())

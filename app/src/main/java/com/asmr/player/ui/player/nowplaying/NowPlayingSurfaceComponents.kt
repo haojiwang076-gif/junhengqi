@@ -41,6 +41,7 @@ import com.asmr.player.R
 import com.asmr.player.data.settings.LyricsPageSettings
 import com.asmr.player.ui.common.AsmrAsyncImage
 import com.asmr.player.ui.common.HorizontalStereoSpectrum
+import com.asmr.player.ui.common.liquidGlass
 import com.asmr.player.ui.common.AsmrImageLoadingPlaceholder
 import com.asmr.player.ui.theme.AsmrTheme
 import com.asmr.player.util.SubtitleEntry
@@ -75,7 +76,11 @@ internal fun PlayerSurfaceHeader(
 
     Column(modifier = modifier) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth()
+                .liquidGlass(
+                    RoundedCornerShape(percent = 50),
+                    containerColor = colorScheme.surface.copy(alpha = 0.46f)
+                ),
             verticalAlignment = Alignment.CenterVertically
         ) {
         IconButton(onClick = onNavigateUp, enabled = navigationEnabled) {

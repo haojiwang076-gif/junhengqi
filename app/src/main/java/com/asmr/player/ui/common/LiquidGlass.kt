@@ -12,7 +12,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.asmr.player.ui.theme.AsmrTheme
 
-internal val LocalLiquidGlassBackdrop = staticCompositionLocalOf<LiquidGlassBackdrop?> { null }
+internal val LocalLiquidGlassBackdrop = compositionLocalOf<LiquidGlassBackdrop?> { null }
 
 internal class LiquidGlassBackdrop(val layer: GraphicsLayer) {
     var origin = Offset.Zero
@@ -61,22 +61,30 @@ internal fun Modifier.liquidGlassSource(backdrop: LiquidGlassBackdrop?): Modifie
 }
 
 @Composable
-internal fun Modifier.liquidGlass(shape: Shape): Modifier {
+internal fun Modifier.liquidGlass(
+    shape: Shape,
+    containerColor: Color = Color.Unspecified,
+    useBackdrop: Boolean = true
+): Modifier {
     val colors = AsmrTheme.colorScheme
-    val backdrop = LocalLiquidGlassBackdrop.current
+    val backdrop = if (useBackdrop) LocalLiquidGlassBackdrop.current else null
     val lens = if (Build.VERSION.SDK_INT >= 33 && backdrop != null) {
         remember { runCatching { GlassLens() }.getOrNull() }
     } else {
         null
     }
     val sample = if (lens != null) rememberGraphicsLayer() else null
-    val origin = remember { mutableStateOf(Offset.Zero) }
-    val positionModifier = if (sample != null) {
+    val origin = if (sample != null) remember { mutableStateOf(Offset.Zero) } else null
+    val positionModifier = if (origin != null) {
         Modifier.onGloballyPositioned { origin.value = it.positionInRoot() }
     } else {
         Modifier
     }
-    val tint = colors.surface.copy(alpha = if (sample == null) 0.93f else 0.72f)
+    val tint = if (containerColor == Color.Unspecified) {
+        colors.surface.copy(alpha = if (sample == null) 0.93f else 0.72f)
+    } else {
+        containerColor
+    }
     return then(positionModifier).drawWithCache {
         val outline = shape.createOutline(size, layoutDirection, this)
         val path = when (outline) {
@@ -103,7 +111,7 @@ internal fun Modifier.liquidGlass(shape: Shape): Modifier {
         }
         onDrawWithContent {
             clipPath(path) {
-                if (sample != null && backdrop != null && sampleSize.width > 0 && sampleSize.height > 0) {
+                if (sample != null && backdrop != null && origin != null && sampleSize.width > 0 && sampleSize.height > 0) {
                     val offset = backdrop.origin - origin.value
                     sample.record(sampleDensity, sampleDirection, sampleSize) {
                         translate(offset.x, offset.y) { drawLayer(backdrop.layer) }

@@ -7,6 +7,8 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Label
@@ -43,6 +45,8 @@ import com.asmr.player.R
 import com.asmr.player.ui.common.AudioOutputRouteIcon
 import com.asmr.player.ui.common.AppVolumeHearingWarningDialog
 import com.asmr.player.ui.common.AppVolumeSlider
+import com.asmr.player.ui.common.glassPressFeedback
+import com.asmr.player.ui.common.liquidGlass
 import com.asmr.player.ui.common.AppVolumeWarningSessionState
 import com.asmr.player.playback.AppVolume
 import com.asmr.player.playback.PlaybackSnapshot
@@ -136,7 +140,11 @@ internal fun PlaybackControls(
         actionButtonSize = actionButtonSize,
         coreButtonSize = coreButtonSize,
         playButtonSize = playButtonSize,
-        actionRowModifier = actionRowModifier,
+        actionRowModifier = actionRowModifier.liquidGlass(
+            RoundedCornerShape(percent = 50),
+            containerColor = AsmrTheme.colorScheme.surface.copy(alpha = 0.28f),
+            useBackdrop = false
+        ),
         coreControlsModifier = coreControlsModifier,
         actions = {
             PlaybackActionButtons(
@@ -412,9 +420,13 @@ private fun PlaybackCoreButtons(
     playIconSize: Dp,
     contentColor: Color
 ) {
+    val playbackInteraction = remember { MutableInteractionSource() }
+    val buttonTint = AsmrTheme.colorScheme.surface.copy(alpha = 0.28f)
+
     IconButton(
         onClick = { viewModel.cyclePlayMode() },
-        modifier = Modifier.size(coreButtonSize),
+        modifier = Modifier.size(coreButtonSize)
+            .liquidGlass(CircleShape, containerColor = buttonTint, useBackdrop = false),
         colors = IconButtonDefaults.iconButtonColors(contentColor = contentColor)
     ) {
         val icon = when {
@@ -432,7 +444,8 @@ private fun PlaybackCoreButtons(
 
     IconButton(
         onClick = { viewModel.previous() },
-        modifier = Modifier.size(coreButtonSize),
+        modifier = Modifier.size(coreButtonSize)
+            .liquidGlass(CircleShape, containerColor = buttonTint, useBackdrop = false),
         colors = IconButtonDefaults.iconButtonColors(contentColor = contentColor)
     ) {
         Icon(
@@ -445,7 +458,9 @@ private fun PlaybackCoreButtons(
 
     IconButton(
         onClick = onTogglePlay,
-        modifier = Modifier.size(playButtonSize),
+        modifier = Modifier.size(playButtonSize)
+            .liquidGlass(CircleShape, containerColor = buttonTint.copy(alpha = 0.56f)),
+        interactionSource = playbackInteraction,
         colors = IconButtonDefaults.iconButtonColors(contentColor = contentColor)
     ) {
         AnimatedContent(
@@ -460,14 +475,15 @@ private fun PlaybackCoreButtons(
                 imageVector = if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                 contentDescription = if (playing) appString(R.string.ui_pause) else appString(R.string.ui_play),
                 tint = contentColor,
-                modifier = Modifier.size(playIconSize)
+                modifier = Modifier.size(playIconSize).glassPressFeedback(playbackInteraction)
             )
         }
     }
 
     IconButton(
         onClick = { viewModel.next() },
-        modifier = Modifier.size(coreButtonSize),
+        modifier = Modifier.size(coreButtonSize)
+            .liquidGlass(CircleShape, containerColor = buttonTint, useBackdrop = false),
         colors = IconButtonDefaults.iconButtonColors(contentColor = contentColor)
     ) {
         Icon(
@@ -480,7 +496,8 @@ private fun PlaybackCoreButtons(
 
     IconButton(
         onClick = { viewModel.seekForward10s() },
-        modifier = Modifier.size(coreButtonSize),
+        modifier = Modifier.size(coreButtonSize)
+            .liquidGlass(CircleShape, containerColor = buttonTint, useBackdrop = false),
         colors = IconButtonDefaults.iconButtonColors(contentColor = contentColor)
     ) {
         Icon(

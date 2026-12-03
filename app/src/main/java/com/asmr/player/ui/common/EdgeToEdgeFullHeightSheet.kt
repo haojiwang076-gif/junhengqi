@@ -32,11 +32,14 @@ internal fun EdgeToEdgeFullHeightSheet(
     val maxHeight = LocalConfiguration.current.screenHeightDp.dp * 0.9f
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
-        modifier = (if (tablet) Modifier.heightIn(max = maxHeight) else Modifier).then(modifier).imePadding(),
+        modifier = (if (tablet) Modifier.heightIn(max = maxHeight) else Modifier)
+            .then(modifier)
+            .imePadding()
+            .liquidGlass(shape, containerColor = containerColor.copy(alpha = 0.96f), useBackdrop = false),
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         sheetMaxWidth = if (tablet) 560.dp else Dp.Unspecified,
         shape = shape,
-        containerColor = containerColor,
+        containerColor = Color.Transparent,
         contentColor = contentColor,
         scrimColor = scrimColor,
         dragHandle = null,

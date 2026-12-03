@@ -5,6 +5,7 @@ import com.asmr.player.i18n.appString
 import com.asmr.player.R
 
 import com.asmr.player.ui.common.LocalLiquidGlassBackdrop
+import com.asmr.player.ui.common.liquidGlass
 import com.asmr.player.ui.common.liquidGlassSource
 import com.asmr.player.ui.common.rememberLiquidGlassBackdrop
 import com.asmr.player.ui.common.LocalAlbumCoverShadowCache
@@ -224,7 +225,6 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-import androidx.compose.foundation.border
 import androidx.media3.common.MediaItem
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
@@ -249,7 +249,7 @@ private const val PrimaryPagerSnapThreshold = 0.16f
 private const val PrimaryPageSelectionQuietWindowMs = 200L
 private val SecondaryPageSlideEasing = CubicBezierEasing(0.215f, 0.61f, 0.355f, 1f)
 private val PrimaryPageParallaxOffset = 120.dp
-private val AlbumDetailTopBarButtonShape = CircleShape
+private val AlbumDetailTopBarButtonTint = Color.Black.copy(alpha = 0.52f)
 private val AlbumDetailBackTouchPassThroughWidth = 88.dp
 private val AlbumDetailTopBarTouchPassThroughHeight = 64.dp
 
@@ -298,20 +298,6 @@ private fun secondaryPagePopExitTransition(): ExitTransition {
         ),
         targetOffsetX = { fullWidth -> fullWidth }
     )
-}
-
-private fun Modifier.albumDetailTopBarButtonSurface(
-    enabled: Boolean,
-    shape: Shape = AlbumDetailTopBarButtonShape
-): Modifier {
-    return if (!enabled) {
-        this
-    } else {
-        this
-            .background(Color.Black.copy(alpha = 0.42f), shape)
-            .border(0.5.dp, Color.White.copy(alpha = 0.24f), shape)
-            .clip(shape)
-    }
 }
 
 /**
@@ -524,9 +510,8 @@ private fun AlbumDetailRouteTopBar(
             navigationIcon = {
                 EaraTopBarIconButton(
                     onClick = onBack,
-                    modifier = Modifier
-                        .padding(start = 4.dp)
-                        .albumDetailTopBarButtonSurface(true)
+                    modifier = Modifier.padding(start = 4.dp),
+                    containerColor = AlbumDetailTopBarButtonTint
                 ) {
                     Icon(
                         Icons.AutoMirrored.Rounded.ArrowBack,
@@ -539,7 +524,7 @@ private fun AlbumDetailRouteTopBar(
                 PageTranslationAction(
                     modifier = Modifier
                         .padding(end = 8.dp)
-                        .albumDetailTopBarButtonSurface(true),
+                        .liquidGlass(CircleShape, AlbumDetailTopBarButtonTint, useBackdrop = false),
                     contentColor = Color.White,
                     activeContentColor = Color.White,
                 )
@@ -552,9 +537,8 @@ private fun AlbumDetailRouteTopBar(
                                 .ifBlank { local?.workId?.trim().orEmpty() }
                             onEditRj(currentRj)
                         },
-                        modifier = Modifier
-                            .padding(end = 8.dp)
-                            .albumDetailTopBarButtonSurface(true)
+                        modifier = Modifier.padding(end = 8.dp),
+                        containerColor = AlbumDetailTopBarButtonTint
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Edit,
@@ -3175,6 +3159,7 @@ fun MainContainer(
         }
 
         if (nowPlayingVisible) {
+            val playerGlassBackdrop = rememberLiquidGlassBackdrop(enabled = true)
             val playerBackdropColors = remember(colorScheme, playerBackgroundMode, coverBackgroundEnabled) {
                 playerSurfaceColors(colorScheme, playerBackgroundMode, coverBackgroundEnabled)
             }
@@ -3189,77 +3174,81 @@ fun MainContainer(
                         .fillMaxSize()
                         .pointerInteropFilter { true }
                 )
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .graphicsLayer { alpha = nowPlayingBackdropAlpha }
-                ) {
+                Box(Modifier.fillMaxSize().liquidGlassSource(playerGlassBackdrop)) {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(playerBackdropColors.background)
+                            .graphicsLayer { alpha = nowPlayingBackdropAlpha }
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(playerBackdropColors.background)
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .graphicsLayer { alpha = nowPlayingBackdropAlpha }
+                    ) {
+                        PlayerSharedBackdrop(
+                            mediaItem = sharedPlayerItem,
+                            backgroundMode = playerBackgroundMode,
+                            coverEnabled = coverBackgroundEnabled,
+                            clarity = coverBackgroundClarity,
+                            artworkAlignment = sharedPlayerBackdropAlignment,
+                            isPlaying = backdropIsPlaying,
+                            isActive = nowPlayingBackdropActive,
+                            dynamicEnabled = dynamicFlowingBackgroundEnabled
+                        )
+                    }
+                }
+                CompositionLocalProvider(LocalLiquidGlassBackdrop provides playerGlassBackdrop) {
+                    NowPlayingScreen(
+                        hardwareVolumeEventTick = nowPlayingVolumeEventTick,
+                        onInlineVolumeControlVisibilityChanged = { nowPlayingUsesInlineVolumeControl = it },
+                        onEqualizerVisibilityChanged = { nowPlayingEqualizerVisible = it },
+                        onVideoFullscreenChanged = { nowPlayingVideoFullscreen = it },
+                        onBack = closeNowPlaying,
+                        onRouteExitStarted = { exitDurationMs ->
+                            nowPlayingBackdropExitDurationMs = exitDurationMs
+                            if (isPhone && isLandscape) {
+                                nowPlayingPortraitExitPending = true
+                                nowPlayingBackdropActive = true
+                            } else {
+                                nowPlayingBackdropActive = false
+                            }
+                        },
+                        onShowQueue = onShowQueue,
+                        onShowSleepTimer = onShowSleepTimer,
+                        onOpenPlaylistPicker = { item ->
+                            nowPlayingPlaylistPickerRequest = PlaylistPickerRequest(items = listOf(item))
+                        },
+                        viewModel = playerViewModel,
+                        playerBackgroundMode = playerBackgroundMode,
+                        coverBackgroundEnabled = coverBackgroundEnabled,
+                        dynamicFlowingBackgroundEnabled = dynamicFlowingBackgroundEnabled,
+                        coverBackgroundClarity = coverBackgroundClarity,
+                        coverPreviewMode = coverPreviewMode,
+                        nowPlayingHomeLayoutMode = nowPlayingHomeLayoutMode,
+                        nowPlayingHomeLayoutHintDismissed = nowPlayingHomeLayoutHintDismissed,
+                        onNowPlayingHomeLayoutHintShown = {
+                            scope.launch { settingsDataStore.setNowPlayingHomeLayoutHintDismissed() }
+                        },
+                        onNowPlayingHomeLayoutModeChange = { mode ->
+                            scope.launch {
+                                settingsDataStore.setNowPlayingHomeLayoutMode(mode, dismissHint = true)
+                            }
+                        },
+                        nowPlayingLyricsSettings = nowPlayingLyricsSettings,
+                        lyricsPageSettings = lyricsPageSettings,
+                        audioOutputRouteKind = audioOutputRouteKind,
+                        warningSessionState = appVolumeWarningSessionState,
+                        renderBackdrop = false,
+                        sharedArtworkAlignment = sharedPlayerBackdropAlignment,
+                        sharedCoverDragPreviewState = sharedCoverDragPreviewState
                     )
                 }
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .graphicsLayer { alpha = nowPlayingBackdropAlpha }
-                ) {
-                    PlayerSharedBackdrop(
-                        mediaItem = sharedPlayerItem,
-                        backgroundMode = playerBackgroundMode,
-                        coverEnabled = coverBackgroundEnabled,
-                        clarity = coverBackgroundClarity,
-                        artworkAlignment = sharedPlayerBackdropAlignment,
-                        isPlaying = backdropIsPlaying,
-                        isActive = nowPlayingBackdropActive,
-                        dynamicEnabled = dynamicFlowingBackgroundEnabled
-                    )
-                }
-                NowPlayingScreen(
-                    hardwareVolumeEventTick = nowPlayingVolumeEventTick,
-                    onInlineVolumeControlVisibilityChanged = { nowPlayingUsesInlineVolumeControl = it },
-                    onEqualizerVisibilityChanged = { nowPlayingEqualizerVisible = it },
-                    onVideoFullscreenChanged = { nowPlayingVideoFullscreen = it },
-                    onBack = closeNowPlaying,
-                    onRouteExitStarted = { exitDurationMs ->
-                        nowPlayingBackdropExitDurationMs = exitDurationMs
-                        if (isPhone && isLandscape) {
-                            nowPlayingPortraitExitPending = true
-                            nowPlayingBackdropActive = true
-                        } else {
-                            nowPlayingBackdropActive = false
-                        }
-                    },
-                    onShowQueue = onShowQueue,
-                    onShowSleepTimer = onShowSleepTimer,
-                    onOpenPlaylistPicker = { item ->
-                        nowPlayingPlaylistPickerRequest = PlaylistPickerRequest(items = listOf(item))
-                    },
-                    viewModel = playerViewModel,
-                    playerBackgroundMode = playerBackgroundMode,
-                    coverBackgroundEnabled = coverBackgroundEnabled,
-                    dynamicFlowingBackgroundEnabled = dynamicFlowingBackgroundEnabled,
-                    coverBackgroundClarity = coverBackgroundClarity,
-                    coverPreviewMode = coverPreviewMode,
-                    nowPlayingHomeLayoutMode = nowPlayingHomeLayoutMode,
-                    nowPlayingHomeLayoutHintDismissed = nowPlayingHomeLayoutHintDismissed,
-                    onNowPlayingHomeLayoutHintShown = {
-                        scope.launch { settingsDataStore.setNowPlayingHomeLayoutHintDismissed() }
-                    },
-                    onNowPlayingHomeLayoutModeChange = { mode ->
-                        scope.launch {
-                            settingsDataStore.setNowPlayingHomeLayoutMode(mode, dismissHint = true)
-                        }
-                    },
-                    nowPlayingLyricsSettings = nowPlayingLyricsSettings,
-                    lyricsPageSettings = lyricsPageSettings,
-                    audioOutputRouteKind = audioOutputRouteKind,
-                    warningSessionState = appVolumeWarningSessionState,
-                    renderBackdrop = false,
-                    sharedArtworkAlignment = sharedPlayerBackdropAlignment,
-                    sharedCoverDragPreviewState = sharedCoverDragPreviewState
-                )
                 nowPlayingPlaylistPickerRequest?.let { request ->
                     val playlistsViewModel: PlaylistsViewModel = hiltViewModel(activityViewModelStoreOwner)
                     RoundedTopSheet(onDismissRequest = { nowPlayingPlaylistPickerRequest = null }) {

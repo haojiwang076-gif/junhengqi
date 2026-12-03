@@ -14,6 +14,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import androidx.datastore.preferences.core.edit
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.util.Locale
@@ -27,6 +28,19 @@ data class PlaybackRuntimeSettings(
     val sfwHideSystemControls: Boolean = false,
     val floatingLyricsEnabled: Boolean = false
 )
+
+internal data class PlaybackPresentationSettings(
+    val hideSystemControls: Boolean,
+    val showFloatingLyrics: Boolean
+)
+
+private fun Preferences.playbackPresentationSettings(): PlaybackPresentationSettings {
+    val privacyMode = this[SettingsKeys.PRIVACY_MODE_ENABLED] == true
+    return PlaybackPresentationSettings(
+        hideSystemControls = privacyMode || this[SettingsKeys.SFW_HIDE_SYSTEM_CONTROLS] == true,
+        showFloatingLyrics = !privacyMode && this[SettingsKeys.FLOATING_LYRICS_ENABLED] == true
+    )
+}
 
 enum class DeepSeekReasoningEffort(val wireValue: String) {
     LOW("low"),
@@ -250,6 +264,13 @@ class SettingsRepository private constructor(
         prefs[SettingsKeys.SFW_HIDE_SYSTEM_CONTROLS] ?: false
     }
 
+    val privacyModeEnabled: Flow<Boolean> = context.settingsDataStore.data
+        .map { prefs -> prefs[SettingsKeys.PRIVACY_MODE_ENABLED] == true }
+        .distinctUntilChanged()
+
+    internal val playbackPresentationSettings: Flow<PlaybackPresentationSettings> =
+        context.settingsDataStore.data.map { it.playbackPresentationSettings() }.distinctUntilChanged()
+
     val deepSeekTranslationSettings: Flow<DeepSeekTranslationSettings> =
         context.settingsDataStore.data.map { prefs ->
             DeepSeekTranslationSettings(
@@ -264,14 +285,15 @@ class SettingsRepository private constructor(
     suspend fun loadPlaybackRuntimeSettings(): PlaybackRuntimeSettings {
         return withContext(Dispatchers.IO) {
             val prefs = context.settingsDataStore.data.first()
+            val presentation = prefs.playbackPresentationSettings()
             PlaybackRuntimeSettings(
                 pauseOnOutputDisconnect = prefs[SettingsKeys.PAUSE_ON_OUTPUT_DISCONNECT] ?: true,
                 resumeOnOutputConnect = prefs[SettingsKeys.RESUME_ON_OUTPUT_CONNECT] ?: false,
                 pauseOnOtherAudio = prefs[SettingsKeys.PAUSE_ON_OTHER_AUDIO] ?: true,
                 playFadeInMs = (prefs[SettingsKeys.PLAY_FADE_IN_MS] ?: 500).coerceIn(0, 3000),
                 pauseFadeOutMs = (prefs[SettingsKeys.PAUSE_FADE_OUT_MS] ?: 500).coerceIn(0, 3000),
-                sfwHideSystemControls = prefs[SettingsKeys.SFW_HIDE_SYSTEM_CONTROLS] ?: false,
-                floatingLyricsEnabled = prefs[SettingsKeys.FLOATING_LYRICS_ENABLED] ?: false
+                sfwHideSystemControls = presentation.hideSystemControls,
+                floatingLyricsEnabled = presentation.showFloatingLyrics
             )
         }
     }
@@ -340,6 +362,10 @@ class SettingsRepository private constructor(
         withContext(Dispatchers.IO) {
             context.settingsDataStore.edit { it[SettingsKeys.SFW_HIDE_SYSTEM_CONTROLS] = enabled }
         }
+    }
+
+    suspend fun setPrivacyModeEnabled(enabled: Boolean) {
+        context.settingsDataStore.edit { it[SettingsKeys.PRIVACY_MODE_ENABLED] = enabled }
     }
 
     suspend fun setDeepSeekThinkingEnabled(enabled: Boolean) {
