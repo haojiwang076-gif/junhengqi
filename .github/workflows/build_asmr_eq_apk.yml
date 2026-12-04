@@ -8,6 +8,11 @@ on:
       - "update/**"
   workflow_dispatch:
 
+# All builds publish to the same release tag and APK filename.
+concurrency:
+  group: eara-asmr-eq-latest
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
