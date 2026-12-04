@@ -1151,9 +1151,9 @@
     <string name="ui_sfw_switch" formatted="false">"SFW switch"</string>
     <string name="ui_when_turned_on_it_will_try_to_hide" formatted="false">"When turned on, it will try to hide the media control buttons in the system lock screen and notification bar, but still retain the foreground notifications required for background playback."</string>
     <string name="ui_system_sound_effects_some_systems_will_turn_on" formatted="false">"System sound effects: Some systems will turn on the Dolby Atmos effect by default. You can choose whether to turn it on or off."</string>
-    <string name="ui_pause_playback_immediately_when_speakers_wired_bluetooth_headphones" formatted="false">"Pause playback immediately when speakers, wired/Bluetooth headphones are disconnected, or Bluetooth is turned off"</string>
+    <string name="ui_pause_playback_immediately_when_speakers_wired_bluetooth_headphones" formatted="false">"Pause when the current audio output disconnects"</string>
     <string name="ui_automatic_pause_when_output_is_disconnected" formatted="false">"Automatic pause when output is disconnected"</string>
-    <string name="ui_if_the_external_amplifier_headphone_or_bluetooth_output" formatted="false">"If the external amplifier, headphone or Bluetooth output is removed during playback, it will be paused immediately to avoid sudden sound playback."</string>
+    <string name="ui_if_the_external_amplifier_headphone_or_bluetooth_output" formatted="false">"Pause when Android detects that the active output has disconnected and audio may switch to the speaker."</string>
     <string name="ui_continue_playback_when_connected_to_wired_bluetooth_headphones" formatted="false">"Continue playback when connected to wired/Bluetooth headphones or other external output"</string>
     <string name="ui_output_access_automatic_recovery" formatted="false">"Output access automatic recovery"</string>
     <string name="ui_when_an_external_output_such_as_headphones_bluetooth" formatted="false">"When an external output such as headphones, Bluetooth headsets, USB audio, HDMI or AUX is detected, if the player is currently paused, it will automatically try to resume playback; the phone speaker will not be triggered."</string>
@@ -1165,7 +1165,7 @@
     <string name="ui_when_you_click_pause_the_volume_will_gradually" formatted="false">"When you click Pause, the volume will gradually drop to 0 within the set time period before actually pausing again."</string>
     <string name="ui_pause_when_other_applications_play_audio_video" formatted="false">"Pause when other applications play audio/video"</string>
     <string name="ui_audio_focus_paused" formatted="false">"Audio focus paused"</string>
-    <string name="ui_pause_playback_when_another_music_or_video_app" formatted="false">"Pause playback when another music or video app seizes audio focus; normal notification sounds will not be triggered."</string>
+    <string name="ui_pause_playback_when_another_music_or_video_app" formatted="false">"Pause when another app takes audio focus. Short alerts can lower the volume briefly while playback continues."</string>
     <string name="ui_turn_on_floating_lyrics" formatted="false">"Turn on floating lyrics"</string>
     <string name="ui_unable_to_open_overlay_permission_settings" formatted="false">"Unable to open overlay permission settings"</string>
     <string name="ui_suspended_lyrics_details" formatted="false">"suspended lyrics details"</string>

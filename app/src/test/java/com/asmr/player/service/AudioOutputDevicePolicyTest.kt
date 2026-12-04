@@ -9,8 +9,7 @@ import org.junit.Test
 class AudioOutputDevicePolicyTest {
 
     @Test
-    fun builtInSpeakerOnlyPausesButDoesNotResume() {
-        assertTrue(isDisconnectSensitiveOutputDeviceType(AudioDeviceInfo.TYPE_BUILTIN_SPEAKER))
+    fun builtInSpeakerDoesNotTriggerResume() {
         assertFalse(isResumeEligibleOutputDeviceType(AudioDeviceInfo.TYPE_BUILTIN_SPEAKER))
     }
 
@@ -24,8 +23,7 @@ class AudioOutputDevicePolicyTest {
     }
 
     @Test
-    fun unknownDevicesDoNotTriggerPauseOrResume() {
-        assertFalse(isDisconnectSensitiveOutputDeviceType(AudioDeviceInfo.TYPE_UNKNOWN))
+    fun unknownDevicesDoNotTriggerResume() {
         assertFalse(isResumeEligibleOutputDeviceType(AudioDeviceInfo.TYPE_UNKNOWN))
     }
 

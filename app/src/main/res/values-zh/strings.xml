@@ -1151,9 +1151,9 @@
     <string name="ui_sfw_switch" formatted="false">"SFW开关"</string>
     <string name="ui_when_turned_on_it_will_try_to_hide" formatted="false">"开启后会尽量隐藏系统锁屏和通知栏里的媒体控制按钮，但仍保留后台播放所需的前台通知。"</string>
     <string name="ui_system_sound_effects_some_systems_will_turn_on" formatted="false">"系统音效：部分系统会默认开启杜比全景声效果，可自行选择是否开启"</string>
-    <string name="ui_pause_playback_immediately_when_speakers_wired_bluetooth_headphones" formatted="false">"断开扬声器、有线/蓝牙耳机或蓝牙关闭时立刻暂停播放"</string>
+    <string name="ui_pause_playback_immediately_when_speakers_wired_bluetooth_headphones" formatted="false">"当前音频输出断开时自动暂停"</string>
     <string name="ui_automatic_pause_when_output_is_disconnected" formatted="false">"输出断开自动暂停"</string>
-    <string name="ui_if_the_external_amplifier_headphone_or_bluetooth_output" formatted="false">"播放中如果外放、耳机或蓝牙输出被移除，会立刻暂停，避免声音突然外放。"</string>
+    <string name="ui_if_the_external_amplifier_headphone_or_bluetooth_output" formatted="false">"Android 检测到正在使用的输出设备断开、声音可能切换到扬声器时，会暂停播放。"</string>
     <string name="ui_continue_playback_when_connected_to_wired_bluetooth_headphones" formatted="false">"连接有线/蓝牙耳机或其他外接输出时继续播放"</string>
     <string name="ui_output_access_automatic_recovery" formatted="false">"输出接入自动恢复"</string>
     <string name="ui_when_an_external_output_such_as_headphones_bluetooth" formatted="false">"检测到耳机、蓝牙耳机、USB 音频、HDMI 或 AUX 等外接输出接入时，如果播放器当前处于暂停，会自动尝试恢复播放；手机扬声器不触发。"</string>
@@ -1165,7 +1165,7 @@
     <string name="ui_when_you_click_pause_the_volume_will_gradually" formatted="false">"点击暂停时，音量会在设定时长内逐渐降到 0，然后再真正暂停。"</string>
     <string name="ui_pause_when_other_applications_play_audio_video" formatted="false">"其他应用播放音/视频时暂停"</string>
     <string name="ui_audio_focus_paused" formatted="false">"音频焦点暂停"</string>
-    <string name="ui_pause_playback_when_another_music_or_video_app" formatted="false">"当其他音乐或视频应用抢占音频焦点时暂停播放；普通通知提示音不会触发。"</string>
+    <string name="ui_pause_playback_when_another_music_or_video_app" formatted="false">"其他应用接管音频焦点时暂停。短提示音可暂时降低音量，播放会继续。"</string>
     <string name="ui_turn_on_floating_lyrics" formatted="false">"开启悬浮歌词"</string>
     <string name="ui_unable_to_open_overlay_permission_settings" formatted="false">"无法打开悬浮窗权限设置"</string>
     <string name="ui_suspended_lyrics_details" formatted="false">"悬浮歌词细节"</string>

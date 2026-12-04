@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -91,10 +92,16 @@ internal fun EaraTopBarIconButton(
     val interactionSource = remember { MutableInteractionSource() }
     IconButton(
         onClick = onClick,
-        modifier = modifier.size(40.dp)
-            .liquidGlass(CircleShape, containerColor, useBackdrop = false),
+        modifier = modifier.size(44.dp),
         interactionSource = interactionSource
     ) {
-        Box(Modifier.glassPressFeedback(interactionSource)) { content() }
+        Box(
+            modifier = Modifier
+                .size(34.dp)
+                .liquidGlass(CircleShape, containerColor, useBackdrop = false),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(Modifier.glassPressFeedback(interactionSource)) { content() }
+        }
     }
 }

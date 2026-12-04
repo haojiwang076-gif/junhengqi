@@ -20,6 +20,7 @@ class FadingPlayer(
     private var playbackRequestVersion: Long = 0L
     private var baseVolume: Float = 1f
     private var fadeVolume: Float = 1f
+    private var audioFocusVolumeMultiplier: Float = 1f
     @Volatile private var playFadeDurationMs: Long = playFadeMs.coerceAtLeast(0L)
     @Volatile private var pauseFadeDurationMs: Long = pauseFadeMs.coerceAtLeast(0L)
 
@@ -38,6 +39,13 @@ class FadingPlayer(
 
     fun setBaseVolume(volume: Float) {
         baseVolume = volume.coerceIn(0f, 1f)
+        syncOutputVolume()
+    }
+
+    fun setAudioFocusVolumeMultiplier(multiplier: Float) {
+        val clamped = multiplier.coerceIn(0f, 1f)
+        if (audioFocusVolumeMultiplier == clamped) return
+        audioFocusVolumeMultiplier = clamped
         syncOutputVolume()
     }
 
@@ -111,6 +119,6 @@ class FadingPlayer(
     }
 
     private fun syncOutputVolume() {
-        delegate.volume = (baseVolume * fadeVolume).coerceIn(0f, 1f)
+        delegate.volume = (baseVolume * fadeVolume * audioFocusVolumeMultiplier).coerceIn(0f, 1f)
     }
 }

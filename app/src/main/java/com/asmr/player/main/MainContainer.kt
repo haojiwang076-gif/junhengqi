@@ -215,7 +215,8 @@ import com.asmr.player.ui.update.launchDownloadedApkInstall
 import com.asmr.player.ui.update.openUpdateReleasePage
 import com.asmr.player.ui.common.rememberAppVolumeWarningSessionState
 import com.asmr.player.ui.common.rememberCurrentAudioOutputRouteKind
-import com.asmr.player.ui.common.DismissOutsideBoundsOverlay
+import com.asmr.player.ui.common.dismissOnOutsidePress
+import com.asmr.player.ui.common.consumeTapThrough
 import com.asmr.player.service.PlaybackService
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.CoroutineStart
@@ -1656,7 +1657,15 @@ fun MainContainer(
         }
     }
 
-    Box(Modifier.fillMaxSize()) {
+    Box(
+        Modifier.fillMaxSize().dismissOnOutsidePress(
+            protectedBounds = hardwareVolumeOverlayBounds.takeIf { showHardwareVolumeOverlay },
+            onDismiss = {
+                showHardwareVolumeOverlay = false
+                hardwareVolumeOverlayBounds = null
+            }
+        )
+    ) {
         val miniPlayerHasContent = hasCurrentMediaItem
         val miniPlayerVisible = miniPlayerHasContent && !nowPlayingVisible
         val bottomChromeVisible = !nowPlayingVisible
@@ -1945,7 +1954,7 @@ fun MainContainer(
                                             modifier = Modifier.padding(end = 4.dp)
                                         ) {
                                             Icon(
-                                                imageVector = if (viewMode == 1) Icons.AutoMirrored.Rounded.ViewList else Icons.Rounded.ViewModule,
+                                                imageVector = if (viewMode == 1) Icons.AutoMirrored.Rounded.ViewList else Icons.Rounded.GridView,
                                                 contentDescription = if (viewMode == 1) appString(R.string.ui_switch_to_list_view) else appString(R.string.ui_switch_to_card_view)
                                             )
                                         }
@@ -1957,7 +1966,7 @@ fun MainContainer(
                                             modifier = Modifier.padding(end = 4.dp)
                                         ) {
                                             Icon(
-                                                imageVector = if (viewMode == 1) Icons.AutoMirrored.Rounded.ViewList else Icons.Rounded.ViewModule,
+                                                imageVector = if (viewMode == 1) Icons.AutoMirrored.Rounded.ViewList else Icons.Rounded.GridView,
                                                 contentDescription = if (viewMode == 1) appString(R.string.ui_switch_to_list_view) else appString(R.string.ui_switch_to_card_view)
                                             )
                                         }
@@ -3169,11 +3178,7 @@ fun MainContainer(
             Box(
                 modifier = Modifier.fillMaxSize()
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .pointerInteropFilter { true }
-                )
+                Box(Modifier.fillMaxSize().consumeTapThrough())
                 Box(Modifier.fillMaxSize().liquidGlassSource(playerGlassBackdrop)) {
                     Box(
                         modifier = Modifier
@@ -3310,15 +3315,6 @@ fun MainContainer(
                 .zIndex(3f),
             contentAlignment = Alignment.CenterEnd
         ) {
-            if (showHardwareVolumeOverlay) {
-                DismissOutsideBoundsOverlay(
-                    targetBoundsInRoot = hardwareVolumeOverlayBounds,
-                    onDismiss = {
-                        showHardwareVolumeOverlay = false
-                        hardwareVolumeOverlayBounds = null
-                    }
-                )
-            }
             Box(
                 modifier = Modifier
                     .fillMaxSize()

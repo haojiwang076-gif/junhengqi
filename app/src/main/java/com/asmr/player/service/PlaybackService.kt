@@ -6,11 +6,8 @@ import com.asmr.player.R
 import com.asmr.player.data.repository.AudioMetadataCache
 
 import android.app.PendingIntent
-import android.bluetooth.BluetoothAdapter
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.content.res.Configuration
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -177,10 +174,8 @@ class PlaybackService : MediaSessionService() {
     private var lastLyricIndex: Int = Int.MIN_VALUE
     private var floatingLyricsEnabled: Boolean = false
     private var overlay: FloatingLyricsOverlay? = null
-    private var pauseOnOutputDisconnectEnabled: Boolean = true
     private var resumeOnOutputConnectEnabled: Boolean = false
     private var pauseOnOtherAudioEnabled: Boolean = true
-    private var autoPausedByDisconnect: Boolean = false
     private var autoPausedByAudioFocusLoss: Boolean = false
     private var lastOutputEventAtMs: Long = 0L
     private var audioFocusRequest: AudioFocusRequest? = null
@@ -196,32 +191,12 @@ class PlaybackService : MediaSessionService() {
                 hasAudioFocus = false
                 handleAudioFocusLoss(resumeWhenFocusReturns = false)
             }
-            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT,
-            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
                 hasAudioFocus = false
                 handleAudioFocusLoss(resumeWhenFocusReturns = true)
             }
-        }
-    }
-
-    private val outputBroadcastReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) {
-            when (intent?.action) {
-                AudioManager.ACTION_AUDIO_BECOMING_NOISY -> handlePotentialOutputDisconnect("becoming_noisy")
-                Intent.ACTION_HEADSET_PLUG -> {
-                    val state = intent.getIntExtra("state", -1)
-                    if (state == 0) {
-                        handlePotentialOutputDisconnect("headset_unplugged")
-                    } else if (state == 1) {
-                        handlePotentialOutputConnect("headset_plugged")
-                    }
-                }
-                BluetoothAdapter.ACTION_STATE_CHANGED -> {
-                    val state = intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR)
-                    if (state == BluetoothAdapter.STATE_OFF || state == BluetoothAdapter.STATE_TURNING_OFF) {
-                        handlePotentialOutputDisconnect("bluetooth_off")
-                    }
-                }
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+                if (pauseOnOtherAudioEnabled) sessionPlayer.setAudioFocusVolumeMultiplier(0.2f)
             }
         }
     }
@@ -229,13 +204,7 @@ class PlaybackService : MediaSessionService() {
     private val audioDeviceCallback = object : AudioDeviceCallback() {
         override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>) {
             if (addedDevices.any { it.isResumeEligibleOutputDevice() }) {
-                handlePotentialOutputConnect("device_added")
-            }
-        }
-
-        override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>) {
-            if (removedDevices.any { it.isDisconnectSensitiveOutputDevice() }) {
-                handlePotentialOutputDisconnect("device_removed")
+                handlePotentialOutputConnect()
             }
         }
     }
@@ -443,7 +412,7 @@ class PlaybackService : MediaSessionService() {
                     .build(),
                 false
             )
-            .setHandleAudioBecomingNoisy(true)
+            .setHandleAudioBecomingNoisy(runtimeSettings.pauseOnOutputDisconnect)
             .setWakeMode(C.WAKE_MODE_LOCAL)
             .build()
         applyVideoOutputEnabled()
@@ -652,8 +621,7 @@ class PlaybackService : MediaSessionService() {
         }
         serviceScope.launch {
             settingsRepository.pauseOnOutputDisconnect.collectLatest { enabled ->
-                pauseOnOutputDisconnectEnabled = enabled
-                if (!enabled) autoPausedByDisconnect = false
+                exoPlayer.setHandleAudioBecomingNoisy(enabled)
             }
         }
         serviceScope.launch {
@@ -932,7 +900,7 @@ class PlaybackService : MediaSessionService() {
                         .build()
                 )
                 .setAcceptsDelayedFocusGain(false)
-                .setWillPauseWhenDucked(true)
+                .setWillPauseWhenDucked(false)
                 .setOnAudioFocusChangeListener(audioFocusChangeListener)
                 .build()
                 .also { audioFocusRequest = it })
@@ -951,6 +919,7 @@ class PlaybackService : MediaSessionService() {
 
     private fun handleAudioFocusGain() {
         hasAudioFocus = true
+        sessionPlayer.setAudioFocusVolumeMultiplier(1f)
         if (!autoPausedByAudioFocusLoss) return
         autoPausedByAudioFocusLoss = false
         if (!pauseOnOtherAudioEnabled) return
@@ -965,6 +934,7 @@ class PlaybackService : MediaSessionService() {
 
     private fun handleAudioFocusLoss(resumeWhenFocusReturns: Boolean) {
         if (!pauseOnOtherAudioEnabled) return
+        if (!resumeWhenFocusReturns) autoPausedByAudioFocusLoss = false
         if (!exoPlayer.playWhenReady) return
         autoPausedByAudioFocusLoss = resumeWhenFocusReturns
         Log.d("PlaybackService", "Auto pause due to audio focus loss")
@@ -1096,49 +1066,31 @@ class PlaybackService : MediaSessionService() {
             audioManager.abandonAudioFocus(audioFocusChangeListener)
         }
         hasAudioFocus = false
+        sessionPlayer.setAudioFocusVolumeMultiplier(1f)
     }
 
     private fun registerPlaybackRouteListeners() {
-        val intentFilter = IntentFilter().apply {
-            addAction(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
-            addAction(Intent.ACTION_HEADSET_PLUG)
-            addAction(BluetoothAdapter.ACTION_STATE_CHANGED)
-        }
-        registerReceiver(outputBroadcastReceiver, intentFilter)
         val audioManager = getSystemService(AUDIO_SERVICE) as AudioManager
         audioManager.registerAudioDeviceCallback(audioDeviceCallback, null)
     }
 
     private fun unregisterPlaybackRouteListeners() {
-        runCatching { unregisterReceiver(outputBroadcastReceiver) }
         val audioManager = getSystemService(AUDIO_SERVICE) as AudioManager
         runCatching { audioManager.unregisterAudioDeviceCallback(audioDeviceCallback) }
     }
 
-    private fun handlePotentialOutputDisconnect(reason: String) {
-        val now = SystemClock.elapsedRealtime()
-        if (now - lastOutputEventAtMs < OUTPUT_EVENT_DEBOUNCE_MS) return
-        lastOutputEventAtMs = now
-        if (!pauseOnOutputDisconnectEnabled) return
-        if (!exoPlayer.isPlaying) return
-        autoPausedByDisconnect = true
-        Log.d("PlaybackService", "Auto pause due to output disconnect: $reason")
-        serviceScope.launch(Dispatchers.Main.immediate) {
-            sessionPlayer.pause()
-        }
-    }
+    private fun handlePotentialOutputConnect() {
+        if (!resumeOnOutputConnectEnabled || exoPlayer.playWhenReady ||
+            exoPlayer.mediaItemCount == 0 || exoPlayer.playbackState == Player.STATE_ENDED ||
+            !hasResumeEligibleOutputDevice()
+        ) return
 
-    private fun handlePotentialOutputConnect(reason: String) {
         val now = SystemClock.elapsedRealtime()
         if (now - lastOutputEventAtMs < OUTPUT_EVENT_DEBOUNCE_MS) return
         lastOutputEventAtMs = now
-        if (!resumeOnOutputConnectEnabled) return
-        if (!hasResumeEligibleOutputDevice()) return
-        if (exoPlayer.isPlaying) return
-        Log.d("PlaybackService", "Auto resume due to output connect: $reason")
+        Log.d("PlaybackService", "Auto resume due to output connect")
         serviceScope.launch(Dispatchers.Main.immediate) {
             runCatching { sessionPlayer.play() }
-            autoPausedByDisconnect = false
             autoPausedByAudioFocusLoss = false
         }
     }
@@ -1151,7 +1103,6 @@ class PlaybackService : MediaSessionService() {
 
     private fun applyPlaybackRuntimeSettings(settings: PlaybackRuntimeSettings) {
         floatingLyricsEnabled = settings.floatingLyricsEnabled
-        pauseOnOutputDisconnectEnabled = settings.pauseOnOutputDisconnect
         resumeOnOutputConnectEnabled = settings.resumeOnOutputConnect
         pauseOnOtherAudioEnabled = settings.pauseOnOtherAudio
         sfwHideSystemControlsEnabled = settings.sfwHideSystemControls

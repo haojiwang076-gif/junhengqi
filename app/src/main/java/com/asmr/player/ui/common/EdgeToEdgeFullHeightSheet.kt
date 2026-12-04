@@ -34,12 +34,11 @@ internal fun EdgeToEdgeFullHeightSheet(
         onDismissRequest = onDismissRequest,
         modifier = (if (tablet) Modifier.heightIn(max = maxHeight) else Modifier)
             .then(modifier)
-            .imePadding()
-            .liquidGlass(shape, containerColor = containerColor.copy(alpha = 0.96f), useBackdrop = false),
+            .imePadding(),
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         sheetMaxWidth = if (tablet) 560.dp else Dp.Unspecified,
         shape = shape,
-        containerColor = Color.Transparent,
+        containerColor = containerColor,
         contentColor = contentColor,
         scrimColor = scrimColor,
         dragHandle = null,

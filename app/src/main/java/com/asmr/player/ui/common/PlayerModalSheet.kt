@@ -1,9 +1,7 @@
 package com.asmr.player.ui.common
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -37,22 +35,15 @@ internal fun PlayerModalSheet(
     val maxHeight = playerModalSheetMaxHeightDp(configuration.screenHeightDp).dp
     val shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.32f))
-    )
-
     key(configuration.screenWidthDp, configuration.screenHeightDp) {
         ModalBottomSheet(
             onDismissRequest = onDismissRequest,
             sheetMaxWidth = if (LocalTabletLayout.current.isTablet) 560.dp else 640.dp,
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            modifier = Modifier.liquidGlass(shape, containerColor = containerColor.copy(alpha = 0.96f), useBackdrop = false),
             shape = shape,
-            containerColor = Color.Transparent,
+            containerColor = containerColor,
             contentColor = contentColor,
-            scrimColor = Color.Transparent,
+            scrimColor = Color.Black.copy(alpha = 0.32f),
             windowInsets = WindowInsets(0, 0, 0, 0)
         ) {
             Box(

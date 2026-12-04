@@ -81,7 +81,8 @@ import com.asmr.player.data.settings.NowPlayingHomeLayoutMode
 import com.asmr.player.data.settings.NowPlayingLyricsSettings
 import com.asmr.player.ui.common.HorizontalStereoSpectrum
 import com.asmr.player.ui.common.rememberCalmScrollableFlingBehavior
-import com.asmr.player.ui.common.DismissOutsideBoundsOverlay
+import com.asmr.player.ui.common.dismissOnOutsidePress
+import com.asmr.player.ui.common.StableWindowInsets
 import com.asmr.player.ui.common.AppVolumeWarningSessionState
 import com.asmr.player.playback.AppVolume
 import com.asmr.player.playback.PlaybackSnapshot
@@ -1486,8 +1487,8 @@ internal fun NowPlayingScreen(
         latestOnEqualizerVisibilityChanged(showEqualizer)
     }
 
-    LaunchedEffect(showEqualizer) {
-        if (showEqualizer) {
+    LaunchedEffect(usesInlineVolumeControl, showEqualizer) {
+        if (!usesInlineVolumeControl || showEqualizer) {
             volumeControlExpanded = false
         }
     }
@@ -1522,6 +1523,10 @@ internal fun NowPlayingScreen(
         modifier = Modifier
             .fillMaxSize()
             .then(tabletQueueInteractionModifier)
+            .dismissOnOutsidePress(
+                protectedBounds = volumeControlBounds.takeIf { usesInlineVolumeControl && volumeControlExpanded },
+                onDismiss = { volumeControlExpanded = false }
+            )
     ) {
         if (renderBackdrop) {
             PlayerSharedBackdrop(
@@ -1570,7 +1575,11 @@ internal fun NowPlayingScreen(
             LocalAsmrColorScheme provides playerContentColors,
             androidx.compose.material3.LocalContentColor provides playerContentColors.onSurface
         ) {
-        Column(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
+        ) {
             PlayerSurfaceHeader(
                 title = sharedHeaderTitle,
                 isLandscape = isLandscape,
@@ -1583,7 +1592,10 @@ internal fun NowPlayingScreen(
                 showDivider = !(isLandscape && surfaceMode == NowPlayingSurfaceMode.PLAYER),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = sharedHeaderHorizontalPadding)
+                    .windowInsetsPadding(
+                        StableWindowInsets.statusBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Top)
+                    )
+                    .padding(start = sharedHeaderHorizontalPadding, end = sharedHeaderHorizontalPadding, top = 6.dp)
                     .then(sharedHeaderMotion)
             )
             Box(modifier = Modifier.fillMaxSize()) {
@@ -2730,6 +2742,13 @@ internal fun NowPlayingScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(max = sheetMaxHeight)
+                        .dismissOnOutsidePress(
+                            protectedBounds = equalizerVolumeOverlayBounds.takeIf { showEqualizerVolumeOverlay },
+                            onDismiss = {
+                                showEqualizerVolumeOverlay = false
+                                equalizerVolumeOverlayBounds = null
+                            }
+                        )
                         .focusRequester(equalizerFocusRequester)
                         .focusable()
                         .onPreviewKeyEvent { event ->
@@ -2770,15 +2789,6 @@ internal fun NowPlayingScreen(
                             )
                             .padding(bottom = 32.dp)
                     )
-                    if (showEqualizerVolumeOverlay) {
-                        DismissOutsideBoundsOverlay(
-                            targetBoundsInRoot = equalizerVolumeOverlayBounds,
-                            onDismiss = {
-                                showEqualizerVolumeOverlay = false
-                                equalizerVolumeOverlayBounds = null
-                            }
-                        )
-                    }
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -2822,13 +2832,6 @@ internal fun NowPlayingScreen(
                     }
                 }
             }
-        }
-
-        if (volumeControlExpanded) {
-            DismissOutsideBoundsOverlay(
-                targetBoundsInRoot = volumeControlBounds,
-                onDismiss = { volumeControlExpanded = false }
-            )
         }
     }
 }
