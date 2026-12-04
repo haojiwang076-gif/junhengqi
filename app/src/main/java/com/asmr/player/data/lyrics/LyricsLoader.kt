@@ -156,6 +156,16 @@ class LyricsLoader @Inject constructor(
         return fetchText(url)
     }
 
+    suspend fun bindManualFile(target: LyricsTargetContext, uri: String): Boolean = withContext(Dispatchers.IO) {
+        if (readLyricsFromUri(uri).isEmpty()) return@withContext false
+        database.withTransaction {
+            manualLyricsSourceRepository.upsert(target, uri)
+            val id = trackDao.getTrackByPathOnce(target.mediaId)?.id ?: target.trackId
+            if (id > 0) trackDao.allowSubtitleAutoImportForTracks(listOf(id))
+        }
+        true
+    }
+
     private suspend fun loadManualLyrics(target: LyricsTargetContext, cache: LyricsReadCache?): List<SubtitleEntry> {
         val manual = manualLyricsSourceRepository.findBestMatch(target) ?: return emptyList()
         val key = "${manual.sourceUri}|${manual.updatedAt}"

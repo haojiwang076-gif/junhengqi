@@ -246,6 +246,33 @@ class LyricsPersistenceTest {
     }
 
     @Test
+    fun onlineBindingUsesTheWorkAndTrackAfterStreamUrlChanges() = runBlocking {
+        fun stream(url: String, path: String) = MediaItemFactory.fromDetails(
+            mediaId = url, uri = url, title = "试听", rjCode = "RJ123456", lyricsRelativePathNoExt = path
+        )
+        val first = stream("https://example.test/one?token=old", "disc1/试听")
+        val renewed = stream("https://example.test/one?token=new", "disc1/试听")
+        val sibling = stream("https://example.test/two", "disc2/试听")
+        val caption = temporaryFolder.newFile("phone.lrc").apply { writeText("[00:01.00]来自手机") }
+        val empty = temporaryFolder.newFile("invalid.lrc").apply { writeText("no timestamps") }
+        val target = requireNotNull(lyricsTargetContextFromMediaItem(first))
+        assertTrue(loader.bindManualFile(target, caption.absolutePath))
+        assertFalse(loader.bindManualFile(target, empty.absolutePath))
+        database.close()
+        openDatabase()
+        assertEquals(listOf("来自手机"), loader.observe(renewed).first().lyrics.map { it.text })
+        assertTrue(loader.observe(sibling).first().lyrics.isEmpty())
+    }
+
+    @Test
+    fun selectingAFileExplicitlyRestoresSubtitlesForBlockedTrack() = runBlocking {
+        database.trackDao().deleteSubtitlesByUser(listOf(trackId))
+        val caption = temporaryFolder.newFile("restore.lrc").apply { writeText("[00:00.00]恢复字幕") }
+        assertTrue(loader.bindManualFile(requireNotNull(lyricsTargetContextFromMediaItem(item)), caption.absolutePath))
+        assertEquals(listOf("恢复字幕"), loader.load(item).lyrics.map { it.text })
+    }
+
+    @Test
     fun manualSourceBinding_persistsAndTakesPriorityAfterExplicitRescanAndReopen() = runBlocking {
         database.trackDao().deleteSubtitlesByUser(listOf(trackId))
         val chosen = temporaryFolder.newFile("chosen.lrc").apply { writeText("[00:00.00]我选择的字幕", Charsets.UTF_8) }

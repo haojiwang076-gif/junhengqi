@@ -15,7 +15,12 @@ class ManualLyricsSourceRepository @Inject constructor(
 ) {
     suspend fun findBestMatch(target: LyricsTargetContext): ManualLyricsSourceEntity? {
         return manualLyricsSourceDao.getByExactTargetKey(target.exactTargetKey)
-            ?: manualLyricsSourceDao.getLatestByFallbackTargetKey(target.fallbackTargetKey)
+            ?: if (target.exactTargetKey != target.fallbackTargetKey && target.relativePathNoExt.isNotBlank()) {
+                // Older bindings may only have a work and title. Do not borrow a different known path.
+                manualLyricsSourceDao.getByExactTargetKey(target.fallbackTargetKey)
+            } else {
+                manualLyricsSourceDao.getLatestByFallbackTargetKey(target.fallbackTargetKey)
+            }
             ?: manualLyricsSourceDao.getLatestByCanonicalMediaId(target.canonicalMediaId)
     }
 
@@ -39,7 +44,11 @@ class ManualLyricsSourceRepository @Inject constructor(
 
     suspend fun clearForAutoLyrics(target: LyricsTargetContext) {
         manualLyricsSourceDao.deleteByExactTargetKey(target.exactTargetKey)
-        manualLyricsSourceDao.deleteByFallbackTargetKey(target.fallbackTargetKey)
+        if (target.exactTargetKey != target.fallbackTargetKey && target.relativePathNoExt.isNotBlank()) {
+            manualLyricsSourceDao.deleteByExactTargetKey(target.fallbackTargetKey)
+        } else {
+            manualLyricsSourceDao.deleteByFallbackTargetKey(target.fallbackTargetKey)
+        }
         manualLyricsSourceDao.deleteByCanonicalMediaId(target.canonicalMediaId)
     }
 

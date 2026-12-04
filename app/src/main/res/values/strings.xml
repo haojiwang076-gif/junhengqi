@@ -964,8 +964,8 @@
     <string name="ui_set_as_current" formatted="false">"Set as current"</string>
     <string name="ui_set_to_0" formatted="false">"set to 0"</string>
     <string name="ui_set_to_end" formatted="false">"set to end"</string>
-    <string name="ui_manually_bind_lyrics" formatted="false">"Manually bind lyrics"</string>
-    <string name="ui_add_lyrics" formatted="false">"Add lyrics"</string>
+    <string name="ui_manually_bind_lyrics">Choose subtitles</string>
+    <string name="ui_add_lyrics">Add subtitles</string>
     <string name="ui_play_queue_animation_only_belongs_to_tablet_horizontal" formatted="false">"Play queue animation only belongs to tablet horizontal screen layout"</string>
     <string name="ui_audio_spectrum_animation_only_belongs_to_horizontal_screen" formatted="false">"Audio spectrum animation only belongs to horizontal screen layout"</string>
     <string name="ui_the_current_audio_cannot_be_listened_to_together" formatted="false">"The current audio cannot be listened to together"</string>
@@ -980,12 +980,15 @@
     <string name="ui_delete_slice" formatted="false">"Delete slice"</string>
     <string name="ui_modify_starting_point" formatted="false">"Modify starting point"</string>
     <string name="ui_modify_end_point" formatted="false">"Modify end point"</string>
-    <string name="ui_if_you_need_to_replace_lyrics_with_online" formatted="false">"If you need to replace lyrics with online audio, please download the audio to your local computer first."</string>
+    <string name="player_community_subtitles">Community subtitles</string>
+    <string name="player_choose_subtitle_file">Choose a file (LRC / SRT / VTT)</string>
+    <string name="player_subtitle_track_changed">The track changed. Choose subtitles again for the current track.</string>
+    <string name="player_unreadable_subtitle">No timed subtitles could be read. Check the file contents.</string>
     <string name="ui_setup_successful_is_expected_to_pause_playback">"Setup successful, %1$s is expected to pause playback"</string>
     <string name="ui_canceled_favorites" formatted="false">"Canceled favorites"</string>
     <string name="ui_added_to_my_favorites" formatted="false">"Added to my favorites"</string>
     <string name="ui_online_audio_does_not_currently_support_tag_management" formatted="false">"Online audio does not currently support tag management"</string>
-    <string name="ui_lyrics_added" formatted="false">"Lyrics added"</string>
+    <string name="ui_lyrics_added">Subtitles added</string>
     <string name="ui_failed_to_add_lyrics" formatted="false">"Failed to add lyrics"</string>
     <string name="ui_only_supports_lrc_srt_vtt_lyric_files" formatted="false">"Only supports LRC, SRT, VTT lyric files"</string>
     <string name="ui_queued_items_skipped_items">"Queued %1$s items, skipped %2$s items"</string>

@@ -102,8 +102,8 @@ android {
         versionNameSuffix = "-asmreq"
         minSdk = 24
         targetSdk = 34
-        versionCode = 10509
-        versionName = "1.5.9"
+        versionCode = 10510
+        versionName = "1.5.10"
         buildConfigField("String", "UPDATE_REPO_OWNER", "\"haojiwang076-gif\"")
         buildConfigField("String", "UPDATE_REPO_NAME", "\"junhengqi\"")
         buildConfigField("String", "LISTEN_TOGETHER_BASE_URL", "\"$listenTogetherBaseUrl\"")

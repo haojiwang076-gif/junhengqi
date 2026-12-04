@@ -964,8 +964,8 @@
     <string name="ui_set_as_current" formatted="false">"设为当前"</string>
     <string name="ui_set_to_0" formatted="false">"设为 0"</string>
     <string name="ui_set_to_end" formatted="false">"设为末尾"</string>
-    <string name="ui_manually_bind_lyrics" formatted="false">"手动绑定歌词"</string>
-    <string name="ui_add_lyrics" formatted="false">"添加歌词"</string>
+    <string name="ui_manually_bind_lyrics">选择字幕</string>
+    <string name="ui_add_lyrics">添加字幕</string>
     <string name="ui_play_queue_animation_only_belongs_to_tablet_horizontal" formatted="false">"播放队列动效只属于平板横屏布局"</string>
     <string name="ui_audio_spectrum_animation_only_belongs_to_horizontal_screen" formatted="false">"音频频谱动效只属于横屏布局"</string>
     <string name="ui_the_current_audio_cannot_be_listened_to_together" formatted="false">"当前音频无法参与一起听"</string>
@@ -980,12 +980,15 @@
     <string name="ui_delete_slice" formatted="false">"删除切片"</string>
     <string name="ui_modify_starting_point" formatted="false">"修改起点"</string>
     <string name="ui_modify_end_point" formatted="false">"修改终点"</string>
-    <string name="ui_if_you_need_to_replace_lyrics_with_online" formatted="false">"在线音频如需替换歌词，请先下载音频到本地"</string>
+    <string name="player_community_subtitles">社区字幕</string>
+    <string name="player_choose_subtitle_file">从手机选择字幕（LRC / SRT / VTT）</string>
+    <string name="player_subtitle_track_changed">已切换音轨，请为当前音轨重新选择字幕。</string>
+    <string name="player_unreadable_subtitle">未读到带时间轴的字幕，请检查文件内容。</string>
     <string name="ui_setup_successful_is_expected_to_pause_playback">"设置成功，预计%1$s暂停播放"</string>
     <string name="ui_canceled_favorites" formatted="false">"已取消收藏"</string>
     <string name="ui_added_to_my_favorites" formatted="false">"已添加到我的收藏"</string>
     <string name="ui_online_audio_does_not_currently_support_tag_management" formatted="false">"在线音频暂不支持标签管理"</string>
-    <string name="ui_lyrics_added" formatted="false">"歌词已添加"</string>
+    <string name="ui_lyrics_added">已添加字幕</string>
     <string name="ui_failed_to_add_lyrics" formatted="false">"歌词添加失败"</string>
     <string name="ui_only_supports_lrc_srt_vtt_lyric_files" formatted="false">"仅支持 LRC、SRT、VTT 歌词文件"</string>
     <string name="ui_queued_items_skipped_items">"已加入队列 %1$s 项，跳过 %2$s 项"</string>

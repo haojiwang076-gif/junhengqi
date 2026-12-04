@@ -1163,13 +1163,15 @@ internal fun NowPlayingScreen(
     val workCode = metadata?.extras?.let { extras ->
         extras.getString("rj_code").orEmpty().ifBlank { extras.getString(com.asmr.player.data.lyrics.EXTRA_ALBUM_WORK_ID).orEmpty() }
     }?.takeIf { it.isNotBlank() }
-    val canBindManualLyrics = lyricsTargetContextFromMediaItem(item) != null
+    val subtitleTarget = remember(item) { lyricsTargetContextFromMediaItem(item) }
+    var showSubtitleSources by rememberSaveable(subtitleTarget?.exactTargetKey) { mutableStateOf(false) }
+    var showCommunitySubtitles by rememberSaveable(subtitleTarget?.exactTargetKey) { mutableStateOf(false) }
+    var pickerTargetKey by rememberSaveable { mutableStateOf<String?>(null) }
     val colorScheme = AsmrTheme.colorScheme
     val playerContentColors = remember(colorScheme, playerBackgroundMode, coverBackgroundEnabled) {
         playerSurfaceColors(colorScheme, playerBackgroundMode, coverBackgroundEnabled)
     }
     val uriText = item?.localConfiguration?.uri?.toString().orEmpty()
-    val isOnlineMedia = remember(uriText, item?.mediaId) { item.isOnlineMedia() }
     val artworkModel = remember(metadata?.artworkUri) {
         sanitizeBackdropArtworkModel(metadata?.artworkUri)
     }
@@ -1262,7 +1264,9 @@ internal fun NowPlayingScreen(
     val lyricsPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
+        val expectedKey = pickerTargetKey
+        pickerTargetKey = null
+        if (uri == null || expectedKey == null) return@rememberLauncherForActivityResult
         val displayName = runCatching {
             context.contentResolver.query(
                 uri,
@@ -1288,20 +1292,10 @@ internal fun NowPlayingScreen(
                 Intent.FLAG_GRANT_READ_URI_PERMISSION
             )
         }
-        viewModel.bindManualLyrics(uri.toString()) {
-            lyricsViewModel.refreshCurrentLyrics()
-        }
+        viewModel.bindManualLyrics(uri.toString(), expectedKey)
     }
-    val openManualLyricsAction: (() -> Unit)? = if (canBindManualLyrics) {
-        {
-            if (isOnlineMedia) {
-                viewModel.showOnlineManualLyricsUnsupported()
-            } else {
-                lyricsPicker.launch(lyricsPickerMimeTypes)
-            }
-        }
-    } else {
-        null
+    val openManualLyricsAction: (() -> Unit)? = subtitleTarget?.let {
+        { showSubtitleSources = true }
     }
     LaunchedEffect(Unit) {
         viewModel.sliceUiEvents.collect { event ->
@@ -1600,7 +1594,7 @@ internal fun NowPlayingScreen(
                 onShowQueue = onShowQueue,
                 onShowFormat = { showFormat = true },
                 onShowInterruption = { showInterruption = true },
-                onManualBindLyrics = if (surfaceMode == NowPlayingSurfaceMode.LYRICS) openManualLyricsAction else null,
+                onManualBindLyrics = if (isVideo) null else openManualLyricsAction,
                 navigationEnabled = !pendingRouteExit,
                 showTitle = showSharedHeaderTitle,
                 showDivider = !(isLandscape && surfaceMode == NowPlayingSurfaceMode.PLAYER),
@@ -2722,6 +2716,39 @@ internal fun NowPlayingScreen(
             }
         }
 
+        if (showSubtitleSources && subtitleTarget != null) {
+            AlertDialog(
+                onDismissRequest = { showSubtitleSources = false },
+                title = { Text(appString(R.string.ui_manually_bind_lyrics)) },
+                text = {
+                    Column {
+                        if (com.asmr.player.BuildConfig.COMMUNITY_URL.isNotBlank() && subtitleTarget.albumIdentity.isNotBlank()) {
+                            TextButton(onClick = {
+                                showSubtitleSources = false
+                                showLyricsSurface()
+                                showCommunitySubtitles = true
+                            }) { Text(appString(R.string.player_community_subtitles)) }
+                        }
+                        TextButton(onClick = {
+                            showSubtitleSources = false
+                            showLyricsSurface()
+                            pickerTargetKey = subtitleTarget.exactTargetKey
+                            lyricsPicker.launch(lyricsPickerMimeTypes)
+                        }) { Text(appString(R.string.player_choose_subtitle_file)) }
+                    }
+                },
+                confirmButton = {},
+                dismissButton = { TextButton(onClick = { showSubtitleSources = false }) { Text(appString(android.R.string.cancel)) } }
+            )
+        }
+        if (showCommunitySubtitles && subtitleTarget != null) {
+            com.asmr.player.community.CommunityDialog(
+                work = subtitleTarget.albumIdentity,
+                tracks = listOf(subtitleTarget),
+                onSelected = { showCommunitySubtitles = false },
+                onDismiss = { showCommunitySubtitles = false }
+            )
+        }
         if (showFormat) TrackFormatDialog(format) { showFormat = false }
         if (showInterruption) {
             val latest by viewModel.lastPlaybackInterruption.collectAsStateWithLifecycle()

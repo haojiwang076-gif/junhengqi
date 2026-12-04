@@ -21,7 +21,12 @@ import kotlinx.coroutines.launch
 class CommunityViewModel @Inject constructor(val repository: CommunityRepository) : ViewModel()
 
 @Composable
-internal fun CommunityDialog(work: String, tracks: List<LyricsTargetContext>, onDismiss: () -> Unit) {
+internal fun CommunityDialog(
+    work: String,
+    tracks: List<LyricsTargetContext>,
+    onSelected: () -> Unit = {},
+    onDismiss: () -> Unit
+) {
     val repo = hiltViewModel<CommunityViewModel>().repository
     var selected by remember(work) { mutableIntStateOf(0) }
     val track = tracks.getOrNull(selected)
@@ -33,6 +38,7 @@ internal fun CommunityDialog(work: String, tracks: List<LyricsTargetContext>, on
     var credit by remember { mutableStateOf("") }
     var notice by remember(track) { mutableStateOf("") }
     var fetching by remember(track, rating) { mutableStateOf(true) }
+    var loadError by remember(track, rating) { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     fun act(task: suspend () -> String) {
@@ -54,9 +60,10 @@ internal fun CommunityDialog(work: String, tracks: List<LyricsTargetContext>, on
     LaunchedEffect(track,rating,refresh) {
         if (track != null) {
             fetching = true
+            loadError = null
             try { editions = repo.list(work,track,rating) }
             catch (e: CancellationException) { throw e }
-            catch (e: Exception) { notice = "加载失败 · " + e.localizedMessage.orEmpty() }
+            catch (e: Exception) { loadError = "加载失败 · " + e.localizedMessage.orEmpty() }
             finally { fetching = false }
         }
     }
@@ -84,12 +91,18 @@ internal fun CommunityDialog(work: String, tracks: List<LyricsTargetContext>, on
                         FilterChip(selected = rating, onClick = { rating = true }, enabled = !busy, label = { Text("好评优先") })
                     }
                     if (fetching) LinearProgressIndicator()
-                    else if (editions.isEmpty()) Text("暂无已发布译本")
+                    else if (loadError != null) {
+                        Text(loadError.orEmpty())
+                        TextButton(onClick = { refresh++ }) { Text("重新加载") }
+                    } else if (editions.isEmpty()) Text("暂无已发布译本")
                     editions.forEach { edition ->
                         Text(edition.language + " · " + edition.credit)
                         Text("近30天 " + edition.uses + " 人使用 · " + edition.likes + " 人点赞")
                         Row {
-                            TextButton(enabled = !busy, onClick = { act { if (repo.select(track, edition)) "已为此音轨选用字幕" else "字幕已选用；使用统计同步失败，可再次选用重试" } }) { Text("选用") }
+                            TextButton(enabled = !busy, onClick = { act { if (repo.select(track, edition)) {
+                                onSelected()
+                                "已为此音轨选用字幕"
+                            } else "字幕已选用；使用统计同步失败，可再次选用重试" } }) { Text("选用") }
                             TextButton(enabled = !busy, onClick = { act { repo.like(edition); "已更新评价" } }) { Text(if (edition.liked) "取消点赞" else "点赞") }
                         }
                         HorizontalDivider()

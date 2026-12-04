@@ -47,10 +47,6 @@ class LyricsViewModel @Inject constructor(
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LyricsUiState())
 
-    fun refreshCurrentLyrics() {
-        playerConnection.requestLyricsReload()
-    }
-
     private fun lyricsContentKeyForItem(item: MediaItem?): String {
         val mediaId = item?.mediaId.orEmpty()
         val extras = item?.mediaMetadata?.extras

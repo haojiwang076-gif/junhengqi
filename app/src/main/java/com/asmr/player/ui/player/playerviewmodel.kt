@@ -8,7 +8,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import android.net.Uri
-import com.asmr.player.data.lyrics.ManualLyricsSourceRepository
+import com.asmr.player.data.lyrics.LyricsLoader
 import com.asmr.player.data.lyrics.lyricsTargetContextFromMediaItem
 import com.asmr.player.playback.PlaybackSnapshot
 import com.asmr.player.playback.MediaItemFactory
@@ -83,7 +83,6 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private val ONLINE_MANUAL_LYRICS_MESSAGE: String get() = appString(R.string.ui_if_you_need_to_replace_lyrics_with_online)
 private const val LISTEN_TOGETHER_POLL_INTERVAL_MS = 60_000L
 private const val LISTEN_TOGETHER_MIN_POLL_INTERVAL_MS = 5_000L
 
@@ -117,7 +116,7 @@ class PlayerViewModel @Inject constructor(
     private val trackDao: TrackDao,
     private val trackSliceRepository: TrackSliceRepository,
     private val slicePlaybackController: SlicePlaybackController,
-    private val manualLyricsSourceRepository: ManualLyricsSourceRepository,
+    private val lyricsLoader: LyricsLoader,
     private val listenTogetherIdentityResolver: ListenTogetherIdentityResolver,
     private val listenTogetherRepository: ListenTogetherRepository,
     private val messageManager: MessageManager,
@@ -369,27 +368,23 @@ class PlayerViewModel @Inject constructor(
         messageManager.showInfo(appString(R.string.ui_online_audio_does_not_currently_support_tag_management))
     }
 
-    fun showOnlineManualLyricsUnsupported() {
-        messageManager.showInfo(ONLINE_MANUAL_LYRICS_MESSAGE)
-    }
-
-    fun bindManualLyrics(uri: String, onSuccess: () -> Unit = {}) {
-        val item = playback.value.currentMediaItem ?: return
-        if (item.isOnlineMedia()) {
-            showOnlineManualLyricsUnsupported()
+    fun bindManualLyrics(uri: String, expectedKey: String) {
+        val target = lyricsTargetContextFromMediaItem(playerConnection.snapshot.value.currentMediaItem)
+        if (target == null || target.exactTargetKey != expectedKey) {
+            messageManager.showInfo(appString(R.string.player_subtitle_track_changed))
             return
         }
-        val target = lyricsTargetContextFromMediaItem(item) ?: return
-        val trimmed = uri.trim()
-        if (trimmed.isBlank()) return
         viewModelScope.launch {
-            runCatching {
-                manualLyricsSourceRepository.upsert(target, trimmed)
-                playerConnection.requestLyricsReload()
-            }.onSuccess {
-                messageManager.showSuccess(appString(R.string.ui_lyrics_added))
-                onSuccess()
-            }.onFailure {
+            try {
+                if (lyricsLoader.bindManualFile(target, uri)) {
+                    playerConnection.requestLyricsReload()
+                    messageManager.showSuccess(appString(R.string.ui_lyrics_added))
+                } else {
+                    messageManager.showInfo(appString(R.string.player_unreadable_subtitle))
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
                 messageManager.showError(appString(R.string.ui_failed_to_add_lyrics))
             }
         }
