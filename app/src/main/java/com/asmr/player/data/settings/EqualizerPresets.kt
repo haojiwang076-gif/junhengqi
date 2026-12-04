@@ -28,149 +28,149 @@ object EqualizerPresets {
         ),
         AsmrPreset(
             name = "清亮 (Bright)",
-            bandLevels = listOf(-400, -300, -200, -100, 0, 200, 400, 700, 900, 800),
+            bandLevels = listOf(-603, -583, -391, -401, -227, -32, 116, 497, 884, 990),
             virtualizerStrength = 200,
             bands = listOf(
-                ParametricEqBand(type = "LowShelf", frequencyHz = 120f, gainDb = -3f, q = 0.7f, slopeDbPerOct = 12),
-                ParametricEqBand(type = "Peak", frequencyHz = 300f, gainDb = -2f, q = 0.8f, slopeDbPerOct = 12),
-                ParametricEqBand(type = "HighShelf", frequencyHz = 4000f, gainDb = 7f, q = 0.6f, slopeDbPerOct = 12)
+                ParametricEqBand(type = "LowShelf", frequencyHz = 120f, gainDb = -6f, q = 0.7f, slopeDbPerOct = 12),
+                ParametricEqBand(type = "Peak", frequencyHz = 300f, gainDb = -4f, q = 0.8f, slopeDbPerOct = 12),
+                ParametricEqBand(type = "HighShelf", frequencyHz = 4000f, gainDb = 10f, q = 0.6f, slopeDbPerOct = 12)
             ),
-            preampDb = -7f
+            preampDb = -10f
         ),
         AsmrPreset(
             name = "低音增强 (Bass Boost)",
-            bandLevels = listOf(300, 250, 200, 150, 100, 0, -100, -250, -400, -500),
+            bandLevels = listOf(840, 906, 463, 64, 4, -6, -28, -137, -430, -585),
             virtualizerStrength = 500,
             bands = listOf(
                 ParametricEqBand(type = "LowCut", frequencyHz = 25f, gainDb = 0f, q = 0.707f, slopeDbPerOct = 12),
-                ParametricEqBand(type = "LowShelf", frequencyHz = 120f, gainDb = 4f, q = 0.7f, slopeDbPerOct = 12),
-                ParametricEqBand(type = "HighShelf", frequencyHz = 6000f, gainDb = -4f, q = 0.6f, slopeDbPerOct = 12)
+                ParametricEqBand(type = "LowShelf", frequencyHz = 120f, gainDb = 10f, q = 0.7f, slopeDbPerOct = 12),
+                ParametricEqBand(type = "HighShelf", frequencyHz = 6000f, gainDb = -6f, q = 0.6f, slopeDbPerOct = 12)
             ),
-            preampDb = -4f
+            preampDb = -10f
         ),
         AsmrPreset(
             name = "拍打-清脆 (Tapping-Crisp)",
-            bandLevels = listOf(-300, -200, -100, 0, 150, 300, 650, 900, 1000, 800),
+            bandLevels = listOf(-598, -578, -393, -50, 102, 406, 390, 698, 864, 491),
             virtualizerStrength = 100,
             bands = listOf(
-                ParametricEqBand(type = "LowShelf", frequencyHz = 150f, gainDb = -3f, q = 0.7f, slopeDbPerOct = 12),
-                ParametricEqBand(type = "Peak", frequencyHz = 1200f, gainDb = 2f, q = 0.9f, slopeDbPerOct = 12),
-                ParametricEqBand(type = "Peak", frequencyHz = 6000f, gainDb = 6f, q = 0.8f, slopeDbPerOct = 12),
-                ParametricEqBand(type = "HighShelf", frequencyHz = 10000f, gainDb = 3f, q = 0.7f, slopeDbPerOct = 12)
+                ParametricEqBand(type = "LowShelf", frequencyHz = 150f, gainDb = -6f, q = 0.7f, slopeDbPerOct = 12),
+                ParametricEqBand(type = "Peak", frequencyHz = 1200f, gainDb = 4f, q = 0.9f, slopeDbPerOct = 12),
+                ParametricEqBand(type = "Peak", frequencyHz = 6000f, gainDb = 10f, q = 0.8f, slopeDbPerOct = 12),
+                ParametricEqBand(type = "HighShelf", frequencyHz = 10000f, gainDb = 4f, q = 0.7f, slopeDbPerOct = 12)
             ),
-            preampDb = -6.5f
+            preampDb = -12f
         ),
         AsmrPreset(
             name = "拍打-沉闷 (Tapping-Dull)",
-            bandLevels = listOf(400, 500, 600, 400, 150, -200, -500, -800, -1100, -1200),
+            bandLevels = listOf(800, 794, 700, 331, 299, -26, -482, -1083, -1341, -1394),
             virtualizerStrength = 150,
             bands = listOf(
-                ParametricEqBand(type = "LowShelf", frequencyHz = 200f, gainDb = 5f, q = 0.7f, slopeDbPerOct = 12),
-                ParametricEqBand(type = "Peak", frequencyHz = 500f, gainDb = 1.5f, q = 1.0f, slopeDbPerOct = 12),
-                ParametricEqBand(type = "HighShelf", frequencyHz = 2500f, gainDb = -9f, q = 0.6f, slopeDbPerOct = 12)
+                ParametricEqBand(type = "LowShelf", frequencyHz = 200f, gainDb = 8f, q = 0.7f, slopeDbPerOct = 12),
+                ParametricEqBand(type = "Peak", frequencyHz = 500f, gainDb = 3f, q = 1.0f, slopeDbPerOct = 12),
+                ParametricEqBand(type = "HighShelf", frequencyHz = 2500f, gainDb = -14f, q = 0.6f, slopeDbPerOct = 12)
             ),
-            preampDb = -5f
+            preampDb = -9f
         ),
         AsmrPreset(
             name = "人声增强 (Vocal)",
-            bandLevels = listOf(-300, -200, -100, 100, 300, 700, 900, 650, 200, -150),
+            bandLevels = listOf(-1500, -609, -218, -481, -65, 314, 883, 717, 110, -342),
             virtualizerStrength = 0,
             bands = listOf(
                 ParametricEqBand(type = "LowCut", frequencyHz = 80f, gainDb = 0f, q = 0.707f, slopeDbPerOct = 12),
-                ParametricEqBand(type = "Peak", frequencyHz = 250f, gainDb = -2f, q = 1.0f, slopeDbPerOct = 12),
-                ParametricEqBand(type = "Peak", frequencyHz = 2000f, gainDb = 5f, q = 0.8f, slopeDbPerOct = 12),
-                ParametricEqBand(type = "Peak", frequencyHz = 4000f, gainDb = 3f, q = 1.2f, slopeDbPerOct = 12),
-                ParametricEqBand(type = "HighShelf", frequencyHz = 12000f, gainDb = -2f, q = 0.7f, slopeDbPerOct = 12)
+                ParametricEqBand(type = "Peak", frequencyHz = 250f, gainDb = -5f, q = 1.0f, slopeDbPerOct = 12),
+                ParametricEqBand(type = "Peak", frequencyHz = 2000f, gainDb = 8f, q = 0.8f, slopeDbPerOct = 12),
+                ParametricEqBand(type = "Peak", frequencyHz = 4000f, gainDb = 4f, q = 1.2f, slopeDbPerOct = 12),
+                ParametricEqBand(type = "HighShelf", frequencyHz = 12000f, gainDb = -4f, q = 0.7f, slopeDbPerOct = 12)
             ),
-            preampDb = -6f
+            preampDb = -10f
         ),
         // 以下为 ASMR 专用预设：bands 为参数均衡（新版使用）；bandLevels 为旧版 10 段兼容值，频段依次为 31/62/125/250/500/1k/2k/4k/8k/16k Hz（单位 0.01 dB）
         // 切掉低频轰鸣和 250Hz 的浑浊，抬 2k–4k，悄悄话和气声更清楚
         AsmrPreset(
             name = "耳语清晰 (Whisper Clarity)",
-            bandLevels = listOf(-300, -200, -100, -150, 0, 100, 250, 300, 200, 0),
+            bandLevels = listOf(-1185, -307, -177, -494, -125, 91, 491, 610, 211, 303),
             bands = listOf(
                 ParametricEqBand(type = "LowCut", frequencyHz = 60f, gainDb = 0f, q = 0.707f, slopeDbPerOct = 12),
-                ParametricEqBand(type = "Peak", frequencyHz = 250f, gainDb = -2f, q = 1.0f, slopeDbPerOct = 12),
-                ParametricEqBand(type = "Peak", frequencyHz = 3000f, gainDb = 3f, q = 0.9f, slopeDbPerOct = 12),
-                ParametricEqBand(type = "HighShelf", frequencyHz = 10000f, gainDb = 1f, q = 0.7f, slopeDbPerOct = 12)
+                ParametricEqBand(type = "Peak", frequencyHz = 250f, gainDb = -5f, q = 1.0f, slopeDbPerOct = 12),
+                ParametricEqBand(type = "Peak", frequencyHz = 3000f, gainDb = 8f, q = 0.9f, slopeDbPerOct = 12),
+                ParametricEqBand(type = "HighShelf", frequencyHz = 10000f, gainDb = 3f, q = 0.7f, slopeDbPerOct = 12)
             ),
-            preampDb = -3f
+            preampDb = -9f
         ),
         // 抬 4k–16k，掏耳、刷子、摩擦声更细更酥
         AsmrPreset(
             name = "掏耳酥麻 (Ear Cleaning Tingle)",
-            bandLevels = listOf(0, 0, -100, -100, -100, 0, 100, 300, 450, 500),
+            bandLevels = listOf(-4, -16, -64, -247, -350, -95, 23, 230, 709, 974),
             bands = listOf(
-                ParametricEqBand(type = "Peak", frequencyHz = 400f, gainDb = -1.5f, q = 0.8f, slopeDbPerOct = 12),
-                ParametricEqBand(type = "HighShelf", frequencyHz = 6000f, gainDb = 5f, q = 0.6f, slopeDbPerOct = 12)
+                ParametricEqBand(type = "Peak", frequencyHz = 400f, gainDb = -4f, q = 0.8f, slopeDbPerOct = 12),
+                ParametricEqBand(type = "HighShelf", frequencyHz = 6000f, gainDb = 10f, q = 0.6f, slopeDbPerOct = 12)
             ),
-            preampDb = -5f
+            preampDb = -10f
         ),
         // 舔耳：切掉口腔低频闷响，压 250Hz 浑浊和 7.5kHz 的刺，抬 4.5kHz 湿润细节和 11kHz 以上空气感
         AsmrPreset(
             name = "舔耳 (Ear Licking)",
-            bandLevels = listOf(-400, -200, -100, -250, -50, -50, 0, 250, 100, 300),
+            bandLevels = listOf(-1500, -619, -257, -610, -214, -199, -92, 676, -113, 577),
             bands = listOf(
                 ParametricEqBand(type = "LowCut", frequencyHz = 80f, gainDb = 0f, q = 0.707f, slopeDbPerOct = 12),
-                ParametricEqBand(type = "Peak", frequencyHz = 250f, gainDb = -3f, q = 1.0f, slopeDbPerOct = 12),
-                ParametricEqBand(type = "Peak", frequencyHz = 1500f, gainDb = -1.5f, q = 1.2f, slopeDbPerOct = 12),
-                ParametricEqBand(type = "Peak", frequencyHz = 4500f, gainDb = 3f, q = 1.0f, slopeDbPerOct = 12),
-                ParametricEqBand(type = "Peak", frequencyHz = 7500f, gainDb = -2f, q = 3.0f, slopeDbPerOct = 12),
-                ParametricEqBand(type = "HighShelf", frequencyHz = 11000f, gainDb = 3f, q = 0.7f, slopeDbPerOct = 12)
+                ParametricEqBand(type = "Peak", frequencyHz = 250f, gainDb = -6f, q = 1.0f, slopeDbPerOct = 12),
+                ParametricEqBand(type = "Peak", frequencyHz = 1500f, gainDb = -4f, q = 1.2f, slopeDbPerOct = 12),
+                ParametricEqBand(type = "Peak", frequencyHz = 4500f, gainDb = 8f, q = 1.0f, slopeDbPerOct = 12),
+                ParametricEqBand(type = "Peak", frequencyHz = 7500f, gainDb = -6f, q = 3.0f, slopeDbPerOct = 12),
+                ParametricEqBand(type = "HighShelf", frequencyHz = 11000f, gainDb = 6f, q = 0.7f, slopeDbPerOct = 12)
             ),
-            preampDb = -3f
+            preampDb = -9f
         ),
         // 低频厚一点、高频柔一点，长时间听不累
         AsmrPreset(
             name = "温暖助眠 (Warm Sleep)",
-            bandLevels = listOf(300, 300, 200, 100, 0, -50, -150, -250, -350, -400),
+            bandLevels = listOf(698, 676, 464, 88, 2, -24, -116, -450, -798, -891),
             bands = listOf(
-                ParametricEqBand(type = "LowShelf", frequencyHz = 150f, gainDb = 3f, q = 0.7f, slopeDbPerOct = 12),
-                ParametricEqBand(type = "HighShelf", frequencyHz = 4000f, gainDb = -4f, q = 0.6f, slopeDbPerOct = 12)
+                ParametricEqBand(type = "LowShelf", frequencyHz = 150f, gainDb = 7f, q = 0.7f, slopeDbPerOct = 12),
+                ParametricEqBand(type = "HighShelf", frequencyHz = 4000f, gainDb = -9f, q = 0.6f, slopeDbPerOct = 12)
             ),
-            preampDb = -3f
+            preampDb = -7f
         ),
         // 压低 8k 以上的嘶嘶底噪，顺带去掉一点电流/空调低频
         AsmrPreset(
             name = "去底噪 (De-hiss)",
-            bandLevels = listOf(-400, -200, 0, 0, 0, 0, 0, -150, -400, -700),
+            bandLevels = listOf(-273, -23, -1, 0, 0, -1, -8, -62, -548, -1461),
             bands = listOf(
                 ParametricEqBand(type = "LowCut", frequencyHz = 30f, gainDb = 0f, q = 0.707f, slopeDbPerOct = 12),
-                ParametricEqBand(type = "HighShelf", frequencyHz = 9000f, gainDb = -6f, q = 0.7f, slopeDbPerOct = 12),
-                ParametricEqBand(type = "Peak", frequencyHz = 14000f, gainDb = -3f, q = 1.0f, slopeDbPerOct = 12)
+                ParametricEqBand(type = "HighShelf", frequencyHz = 9000f, gainDb = -12f, q = 0.7f, slopeDbPerOct = 12),
+                ParametricEqBand(type = "Peak", frequencyHz = 14000f, gainDb = -4f, q = 1.0f, slopeDbPerOct = 12)
             ),
             preampDb = 0f
         ),
-        // 大幅切掉 80Hz 以下：碰麦、手持、空调、车声
+        // 大幅切掉 115Hz 以下：碰麦、手持、空调、车声
         AsmrPreset(
             name = "去低频轰鸣 (De-rumble)",
-            bandLevels = listOf(-1000, -600, -200, 0, 0, 0, 0, 0, 0, 0),
+            bandLevels = listOf(-1500, -1500, -136, 0, 0, 0, 0, 0, 0, 0),
             bands = listOf(
-                ParametricEqBand(type = "LowCut", frequencyHz = 80f, gainDb = 0f, q = 0.707f, slopeDbPerOct = 24)
+                ParametricEqBand(type = "LowCut", frequencyHz = 115f, gainDb = 0f, q = 0.707f, slopeDbPerOct = 36)
             ),
             preampDb = 0f
         ),
         // 抬 62–250Hz 的近讲感和一点临场感，像贴着耳朵说话
         AsmrPreset(
             name = "贴耳近距离 (Close-up)",
-            bandLevels = listOf(0, 150, 250, 200, 0, -100, 0, 150, 100, 0),
+            bandLevels = listOf(76, 309, 789, 242, -52, -360, -4, 475, 95, 8),
             bands = listOf(
-                ParametricEqBand(type = "Peak", frequencyHz = 120f, gainDb = 3f, q = 0.9f, slopeDbPerOct = 12),
-                ParametricEqBand(type = "Peak", frequencyHz = 1000f, gainDb = -1f, q = 1.0f, slopeDbPerOct = 12),
-                ParametricEqBand(type = "Peak", frequencyHz = 4000f, gainDb = 1.5f, q = 1.2f, slopeDbPerOct = 12)
+                ParametricEqBand(type = "Peak", frequencyHz = 120f, gainDb = 8f, q = 0.9f, slopeDbPerOct = 12),
+                ParametricEqBand(type = "Peak", frequencyHz = 1000f, gainDb = -4f, q = 1.0f, slopeDbPerOct = 12),
+                ParametricEqBand(type = "Peak", frequencyHz = 4000f, gainDb = 5f, q = 1.2f, slopeDbPerOct = 12)
             ),
-            preampDb = -3f
+            preampDb = -8f
         ),
         // 小音量时补回听不清的高低频（等响补偿）
         AsmrPreset(
             name = "夜间小音量 (Night Low Volume)",
-            bandLevels = listOf(400, 300, 100, 0, 0, 0, 0, 100, 200, 300),
+            bandLevels = listOf(888, 767, 277, 29, 3, 1, 3, 37, 350, 689),
             bands = listOf(
-                ParametricEqBand(type = "LowShelf", frequencyHz = 100f, gainDb = 5f, q = 0.7f, slopeDbPerOct = 12),
-                ParametricEqBand(type = "HighShelf", frequencyHz = 8000f, gainDb = 3f, q = 0.7f, slopeDbPerOct = 12)
+                ParametricEqBand(type = "LowShelf", frequencyHz = 100f, gainDb = 9f, q = 0.7f, slopeDbPerOct = 12),
+                ParametricEqBand(type = "HighShelf", frequencyHz = 8000f, gainDb = 7f, q = 0.7f, slopeDbPerOct = 12)
             ),
-            preampDb = -5f
+            preampDb = -9f
         )
     )
 

@@ -177,6 +177,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import com.asmr.player.ui.theme.AsmrTheme
+import androidx.compose.ui.draw.blur
 import android.os.Build
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
@@ -803,6 +804,7 @@ fun MainContainer(
     messageManager: MessageManager,
     listeningTracker: ListeningTracker,
     startRouteFromIntent: String?,
+    queueSheetVisible: Boolean,
     onShowQueue: () -> Unit,
     onShowSleepTimer: () -> Unit,
     onContentReady: () -> Unit,
@@ -1658,13 +1660,15 @@ fun MainContainer(
     }
 
     Box(
-        Modifier.fillMaxSize().dismissOnOutsidePress(
-            protectedBounds = hardwareVolumeOverlayBounds.takeIf { showHardwareVolumeOverlay },
-            onDismiss = {
-                showHardwareVolumeOverlay = false
-                hardwareVolumeOverlayBounds = null
-            }
-        )
+        Modifier.fillMaxSize()
+            .then(if (queueSheetVisible || nowPlayingEqualizerVisible) Modifier.blur(22.dp) else Modifier)
+            .dismissOnOutsidePress(
+                protectedBounds = hardwareVolumeOverlayBounds.takeIf { showHardwareVolumeOverlay },
+                onDismiss = {
+                    showHardwareVolumeOverlay = false
+                    hardwareVolumeOverlayBounds = null
+                }
+            )
     ) {
         val miniPlayerHasContent = hasCurrentMediaItem
         val miniPlayerVisible = miniPlayerHasContent && !nowPlayingVisible

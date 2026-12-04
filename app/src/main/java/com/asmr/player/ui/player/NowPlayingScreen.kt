@@ -2736,7 +2736,7 @@ internal fun NowPlayingScreen(
                     equalizerVolumeOverlayBounds = null
                 }
             }
-            PlayerModalSheet(onDismissRequest = { showEqualizer = false }) { sheetMaxHeight ->
+            PlayerModalSheet(onDismissRequest = { showEqualizer = false }, glass = true) { sheetMaxHeight ->
                 val scrollState = rememberScrollState()
                 Box(
                     modifier = Modifier

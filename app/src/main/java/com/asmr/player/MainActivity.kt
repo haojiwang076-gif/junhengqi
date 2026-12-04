@@ -482,6 +482,7 @@ class MainActivity : AppCompatActivity() {
                         messageManager = messageManager,
                         listeningTracker = listeningTracker,
                         startRouteFromIntent = startRouteFromIntent,
+                        queueSheetVisible = overlaySheet == OverlaySheet.Queue,
                         onShowQueue = { overlaySheet = OverlaySheet.Queue },
                         onShowSleepTimer = { overlaySheet = OverlaySheet.SleepTimer },
                         onContentReady = { contentReady = true },
@@ -510,7 +511,10 @@ class MainActivity : AppCompatActivity() {
                     val activeOverlaySheet = overlaySheet
                     if (activeOverlaySheet != null) {
                         key(activeOverlaySheet) {
-                            PlayerModalSheet(onDismissRequest = { overlaySheet = null }) { sheetMaxHeight ->
+                            PlayerModalSheet(
+                                onDismissRequest = { overlaySheet = null },
+                                glass = activeOverlaySheet == OverlaySheet.Queue
+                            ) { sheetMaxHeight ->
                                 when (activeOverlaySheet) {
                                     OverlaySheet.Queue -> QueueSheetContent(
                                         viewModel = playerViewModel,

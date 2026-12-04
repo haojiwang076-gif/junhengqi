@@ -279,7 +279,7 @@ fun EqualizerPanel(
 
     // 只有选择了预设（不是“自定义”）时才从 settings 同步
     val currentPresetName = settings.presetName
-    LaunchedEffect(currentPresetName) {
+    LaunchedEffect(currentPresetName, settings.parametricBands, settings.bandLevels, settings.eqPreampDb) {
         if (currentPresetName != "自定义") {
             editingBands = settings.effectiveParametricBands()
             editingPreampDb = settings.eqPreampDb
@@ -372,7 +372,7 @@ fun EqualizerPanel(
         content: @Composable ColumnScope.() -> Unit
     ) {
         Card(
-            colors = CardDefaults.cardColors(containerColor = moduleCardContainerColor),
+            colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceVariant.copy(alpha = 0.40f)),
             elevation = moduleCardElevation
         ) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
