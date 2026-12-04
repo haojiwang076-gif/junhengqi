@@ -48,7 +48,7 @@ internal fun CommunityDialog(work: String, tracks: List<LyricsTargetContext>, on
     val file = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null && track != null) act {
             repo.upload(work, track, uri, language, credit)
-            "已提交审核"
+            "已上传"
         }
     }
     LaunchedEffect(track,rating,refresh) {

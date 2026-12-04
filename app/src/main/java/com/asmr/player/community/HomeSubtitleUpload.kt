@@ -37,7 +37,7 @@ internal fun HomeSubtitleUpload(onManual: (String) -> Unit, onClose: () -> Unit)
         text = {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 item {
-                    Text("选择本地字幕上传，审核后显示在对应作品的音轨下。")
+                    Text("选择要分享到对应作品音轨的字幕。")
                     OutlinedTextField(credit, { credit = it.take(64) }, label = { Text("译者署名") }, singleLine = true)
                     TextButton(enabled = !scanning && !sending, onClick = { refresh++ }) { Text("重新检测字幕") }
                     if (scanning || sending) LinearProgressIndicator()
@@ -59,7 +59,7 @@ internal fun HomeSubtitleUpload(onManual: (String) -> Unit, onClose: () -> Unit)
                             scope.launch {
                                 try {
                                     repo.uploadLocal(entry, credit)
-                                    notice = "${entry.work} · ${entry.name} 已提交审核"
+                                    notice = "${entry.work} · ${entry.name} 已上传"
                                 } catch (e: CancellationException) { throw e }
                                 catch (e: Exception) { notice = "上传失败 · " + e.localizedMessage.orEmpty() }
                                 finally { sending = false }

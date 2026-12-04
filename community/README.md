@@ -9,26 +9,16 @@
 3. 从项目设置复制 Project URL 和以 `sb_publishable_` 开头的 Publishable Key。客户端只接受可公开分发的 key。管理员密钥应留在服务端。
 4. 在本地环境或 Gradle 用户配置中设置 `COMMUNITY_URL` 和 `COMMUNITY_KEY`，执行 `bash gradlew :app:assembleRelease`。两个值都留空时，作品页隐藏入口。要通过现有 GitHub APK 工作流构建，在仓库 Settings → Secrets and variables → Actions → Variables 设置同名变量，然后按既有流程发布。
 
-## 审核与下架
+## 上传即公开
 
-上传后进入待审核列表。同一匿名身份更新同一作品、音轨和语言的译本会重新进入审核；重复提交完全相同的内容保留原状态。每个身份最多可同时有 12 份待审稿。可在项目 SQL Editor 中查看正文并核对作品、音轨及译者署名：
+已有项目在 Supabase 的 SQL Editor 中运行一次 [免审核升级脚本](enable-direct-publishing.sql)。新项目直接使用上面的首次安装脚本。此设置对连接该项目的所有客户端版本生效。
 
-```sql
-select id, created, work, track, language, credit, ext, body
-from tidelilt.subtitles where not approved order by created;
-```
+用户新上传的译本会立即显示在对应作品和音轨下。更新已公开的译本会替换正文。同一身份在同一作品、音轨和语言下重复上传只保留一份。旧版待审稿和管理员已隐藏的译本继续隐藏。
 
-审核通过时把查询结果中的 ID 和完整时间戳代入如下语句。更新零行代表稿件可能已被修改，请重新核对。
-
-```sql
-update tidelilt.subtitles set approved = true
-where id = '<稿件UUID>' and created = '<审核时的时间戳>' and not approved;
-```
-
-如需下架，可用相同的 ID 和时间戳条件把 approved 设为 false。下架后不再出现在社区列表，之前下载到设备上的副本仍然可用。
+管理员可在 Supabase 的 Table Editor 选择 `tidelilt` 下的 `subtitles` 表，将指定记录的 `approved` 改为 `false` 即可下架，改为 `true` 即可公开。已下载到设备的副本仍可使用。
 
 ## 排序与验收
 
 「最多使用」按近 30 天选用过该译本的独立身份数排序。「好评优先」使用平滑后的点赞比例（点赞人数 + 1）/（历史使用人数 + 5），避免单个赞直接压过已有较多用户的译本。同一身份重复选用只更新时间，选用后可点赞或取消点赞，每条音轨每次最多显示 100 个译本。
 
-在有两个测试身份的独立测试项目执行 `smoke.sql` 可检查访问权限、审核可见性、作品隔离、重复使用和点赞计数。测试会回滚。真机联调时，用第一台设备选中一条音轨并上传一份带时间轴的字幕，后台审核后在第二台设备刷新并选用；播放该音轨核对字幕时间，断网重播验证本地副本，再联网检查两种排序及点赞。
+在有两个测试身份的独立测试项目执行 `smoke.sql` 可检查访问权限、上传和下架可见性、作品隔离、重复使用和点赞计数。测试会回滚。真机联调时，用第一台设备选中一条音轨并上传一份带时间轴的字幕，随后在第二台设备刷新并选用；播放该音轨核对字幕时间，断网重播验证本地副本，再联网检查两种排序及点赞。

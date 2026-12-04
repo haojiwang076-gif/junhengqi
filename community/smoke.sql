@@ -12,17 +12,19 @@ set local role authenticated;
 select tide_upload('smoke',repeat('a',64),'zh','测试','lrc','[00:01]测试');
 select tide_upload('smoke',repeat('a',64),'en','Test','lrc','[00:01]Test');
 do $$ begin
-  if exists(select from tide_list('smoke',repeat('a',64),false)) then raise exception 'Pending visible'; end if;
+  if (select count(*) from tide_list('smoke',repeat('a',64),false)) <> 2 then raise exception 'Uploads not published'; end if;
+  perform tide_upload('smoke',repeat('a',64),'zh','测试','lrc','[00:02]新版');
+  perform tide_upload('smoke',repeat('a',64),'zh','测试','lrc','[00:02]新版');
+  if (select count(*) from tide_list('smoke',repeat('a',64),false)) <> 2 then raise exception 'Update duplicated or hidden'; end if;
 end $$;
 reset role;
-update tidelilt.subtitles set approved=true where work='smoke';
 select set_config('tide.test_sid',(select id::text from tidelilt.subtitles where work='smoke' and language='zh'),true);
 select set_config('request.jwt.claim.sub',(select id::text from auth.users order by id offset 1 limit 1),true);
 set local role authenticated;
 do $$
 declare sid uuid := current_setting('tide.test_sid')::uuid;
 begin
-  if tide_read(sid) is distinct from '[00:01]测试' then raise exception 'Read failed'; end if;
+  if tide_read(sid) is distinct from '[00:02]新版' then raise exception 'Read failed'; end if;
   begin
     perform tide_like(sid,true);
     raise exception 'Unexpected like' using errcode='23514';
@@ -41,5 +43,16 @@ begin
     raise exception 'Ranking failed';
   end if;
   if exists(select from tide_list('other',repeat('a',64),false)) then raise exception 'Work isolation failed'; end if;
+end $$;
+reset role;
+update tidelilt.subtitles set approved=false where id=current_setting('tide.test_sid')::uuid;
+select set_config('request.jwt.claim.sub',(select id::text from auth.users order by id limit 1),true);
+set local role authenticated;
+select tide_upload('smoke',repeat('a',64),'zh','测试','lrc','[00:03]再次上传');
+do $$ begin
+  if tide_read(current_setting('tide.test_sid')::uuid) is not null
+     or exists(select from tide_list('smoke',repeat('a',64),false) where language='zh') then
+    raise exception 'Hidden subtitle republished';
+  end if;
 end $$;
 rollback;
