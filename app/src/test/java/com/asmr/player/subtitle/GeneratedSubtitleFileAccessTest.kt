@@ -37,7 +37,7 @@ class GeneratedSubtitleFileAccessTest {
                 database.trackDao().insertSubtitles(listOf(SubtitleEntity(trackId = track, startMs = 0, endMs = 1000,
                     text = group, japaneseText = "声")))
                 exporter.export(track)
-                assertEquals("[00:00.000]$group", File(context.filesDir, "community-generated/$work/$track/01.lrc").readText())
+                assertEquals("[00:00.000]${group}\r\n", File(context.filesDir, "community-generated/$work/$track/01.lrc").readText())
                 File(folder, "01.srt").writeText("1")
                 assertEquals(setOf("01.lrc", "01.srt"), exporter.siblingSubtitles(audio.path).map { it.first }.toSet())
             }
