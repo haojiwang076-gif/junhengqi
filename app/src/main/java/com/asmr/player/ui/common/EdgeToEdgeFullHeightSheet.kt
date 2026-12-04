@@ -38,12 +38,14 @@ internal fun EdgeToEdgeFullHeightSheet(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         sheetMaxWidth = if (tablet) 560.dp else Dp.Unspecified,
         shape = shape,
-        containerColor = containerColor,
+        containerColor = Color.Transparent,
         contentColor = contentColor,
         scrimColor = scrimColor,
         dragHandle = null,
         windowInsets = WindowInsets(0, 0, 0, 0)
     ) {
-        content()
+        androidx.compose.foundation.layout.Box(
+            Modifier.fillMaxHeight().liquidGlass(shape, containerColor.copy(alpha = 0.92f), useBackdrop = false)
+        ) { content() }
     }
 }

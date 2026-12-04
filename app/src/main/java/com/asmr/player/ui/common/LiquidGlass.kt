@@ -93,16 +93,16 @@ internal fun Modifier.liquidGlass(
             is Outline.Generic -> outline.path
         }
         val rim = Brush.verticalGradient(
-            0f to Color.White.copy(alpha = if (colors.isDark) 0.48f else 0.88f),
+            0f to Color.White.copy(alpha = if (colors.isDark) 0.29f else 0.72f),
             0.48f to Color.White.copy(alpha = 0.08f),
             1f to colors.primaryStrong.copy(alpha = if (colors.isDark) 0.36f else 0.22f),
         )
         val reflection = Brush.verticalGradient(
-            0f to Color.White.copy(alpha = if (colors.isDark) 0.14f else 0.34f),
+            0f to Color.White.copy(alpha = if (colors.isDark) 0.07f else 0.24f),
             0.48f to Color.Transparent,
             1f to colors.primarySoft.copy(alpha = if (colors.isDark) 0.20f else 0.36f),
         )
-        val stroke = Stroke(width = 2.dp.toPx())
+        val stroke = Stroke(width = 1.4.dp.toPx())
         val sampleSize = IntSize(size.width.toInt(), size.height.toInt())
         val sampleDensity = Density(density, fontScale)
         val sampleDirection = layoutDirection

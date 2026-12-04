@@ -1,14 +1,14 @@
-# EaraAsmrPlayer (Android)
+# 汐听 · Tidelilt (Android)
 
 <p align="center">
-  <img src="asmr_logo.svg" width="160" alt="Eara logo" />
+  <img src="asmr_logo.svg" width="160" alt="汐听的潮线标识" />
 </p>
 
 > **THIS REPOSITORY AND ITS CONTENT WERE GENERATED 100% BY AI.**
 
 ## Overview
 
-**EaraAsmrPlayer** 是一款专为 ASMR 内容打造的现代 Android 音频播放器。应用基于 **Jetpack Compose** 与 **Media3** 构建，将本地音频管理、在线作品发现、沉浸式播放、字幕处理和收听记录整合在统一体验中，并针对手机横屏与平板大屏进行了专门适配。
+**汐听** 是基于 EaraAsmrPlayer 二次开发的 ASMR 播放器，采用独立的潮线标识和预设调音。原项目是一款专为 ASMR 内容打造的现代 Android 音频播放器。应用基于 **Jetpack Compose** 与 **Media3** 构建，将本地音频管理、在线作品发现、沉浸式播放、字幕处理和收听记录整合在统一体验中，并针对手机横屏与平板大屏进行了专门适配。
 
 ---
 

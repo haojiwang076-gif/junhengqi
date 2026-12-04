@@ -10,7 +10,7 @@
         android:scaleX="0.6"
         android:scaleY="0.6">
         <path
-            android:pathData="M2,10v3 M6,6v11 M10,3v18 M14,8v7 M18,5v13 M22,10v3"
+            android:pathData="M4,15.2 C4,9.8 8.2,5.4 13.5,5.4 C16.6,5.4 19.1,6.9 20.3,9.2 C17.4,8.1 14.8,9.2 13.1,12.5 C11.4,15.9 8.6,17.1 5.8,16.8 M8.5,19.1 C12.3,19.7 15.2,18.1 17.2,15.2"
             android:strokeColor="#FFFFFF"
             android:strokeLineCap="round"
             android:strokeLineJoin="round"

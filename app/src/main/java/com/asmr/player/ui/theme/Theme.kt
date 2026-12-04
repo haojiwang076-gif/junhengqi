@@ -192,11 +192,11 @@ internal fun neutralPaletteForMode(mode: ThemeMode): NeutralPalette {
         ThemeMode.Dark -> {
             val on = Color(0xFFE6EDF3)
             NeutralPalette(
-                background = Color(0xFF121212),
+                background = Color(0xFF080C10),
                 onBackground = on,
-                surface = Color(0xFF1E1E1E),
+                surface = Color(0xFF101920),
                 onSurface = on,
-                surfaceVariant = Color(0xFF2D323B),
+                surfaceVariant = Color(0xFF20303A),
                 onSurfaceVariant = Color(0xFF8B949E),
                 textPrimary = on,
                 textSecondary = on.copy(alpha = 0.72f),

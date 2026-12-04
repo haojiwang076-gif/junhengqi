@@ -27,7 +27,7 @@ class GitHubUpdateClient(
     private val supportedAbis: List<String> = Build.SUPPORTED_ABIS.toList()
 ) {
     suspend fun fetchLatestRelease(owner: String, repo: String): UpdateRelease {
-        val url = "https://api.github.com/repos/$owner/$repo/releases/latest"
+        val url = "https://api.github.com/repos/$owner/$repo/releases/tags/eara-asmr-eq-latest"
         val req = Request.Builder()
             .url(url)
             .header("Accept", "application/vnd.github+json")
@@ -46,7 +46,7 @@ class GitHubUpdateClient(
             val bodyStr = it.body?.string().orEmpty()
             val parsed = gson.fromJson(bodyStr, GitHubReleaseResponse::class.java)
             val tag = parsed.tagName.orEmpty().trim()
-            val version = normalizeVersionName(tag)
+            val version = releaseVersion(tag, parsed.body.orEmpty())
             val asset = pickApkAssetForDevice(parsed.assets.orEmpty(), supportedAbis)
                 ?: throw IllegalStateException(appString(R.string.ui_release_does_not_contain_apk_resources))
             return UpdateRelease(
@@ -60,6 +60,13 @@ class GitHubUpdateClient(
                 apkUrl = asset.browserDownloadUrl.orEmpty()
             )
         }
+    }
+
+    internal fun releaseVersion(tag: String, notes: String): String {
+        if (tag != "eara-asmr-eq-latest") return normalizeVersionName(tag)
+        return Regex("""(?m)^##[ ]+(\d+(?:\.\d+)+)[ \t]*\r?$""")
+            .find(notes)?.groupValues?.get(1)
+            ?: error(appString(R.string.ui_check_for_updates_failed))
     }
 
     fun isNewerThanCurrent(latestVersionName: String, currentVersionName: String): Boolean {

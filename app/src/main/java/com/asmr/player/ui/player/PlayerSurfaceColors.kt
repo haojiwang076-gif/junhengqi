@@ -21,7 +21,7 @@ internal fun playerSurfaceColors(
         return base.copy(
             background = when (base.mode) {
                 ThemeMode.Light -> Color(0xFFDEE0DE)
-                ThemeMode.Dark -> Color(0xFF282A2C)
+                ThemeMode.Dark -> neutral.background
                 ThemeMode.SoftDark -> Color(0xFF303337)
             },
             onBackground = neutral.onBackground,

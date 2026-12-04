@@ -133,6 +133,8 @@ import com.asmr.player.ui.common.FlatDialogAction
 import com.asmr.player.ui.common.FlatDialogActionTone
 import com.asmr.player.ui.common.FlatTextFieldDialog
 import com.asmr.player.ui.common.RoundedTopSheet
+import com.asmr.player.ui.common.LocalPlayerSheetBackdrop
+import com.asmr.player.ui.common.DiscreetModeButton
 import com.asmr.player.ui.common.EaraBrand
 import com.asmr.player.ui.common.EaraTopBarContainer
 import com.asmr.player.ui.common.ProgressiveHeaderBlurState
@@ -177,7 +179,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import com.asmr.player.ui.theme.AsmrTheme
-import androidx.compose.ui.draw.blur
 import android.os.Build
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
@@ -804,7 +805,6 @@ fun MainContainer(
     messageManager: MessageManager,
     listeningTracker: ListeningTracker,
     startRouteFromIntent: String?,
-    queueSheetVisible: Boolean,
     onShowQueue: () -> Unit,
     onShowSleepTimer: () -> Unit,
     onContentReady: () -> Unit,
@@ -1659,9 +1659,13 @@ fun MainContainer(
         }
     }
 
+    val sheetBackdrop = LocalPlayerSheetBackdrop.current
     Box(
         Modifier.fillMaxSize()
-            .then(if (queueSheetVisible || nowPlayingEqualizerVisible) Modifier.blur(22.dp) else Modifier)
+            .then(if (Build.VERSION.SDK_INT >= 31) Modifier.graphicsLayer {
+                val radius = (sheetBackdrop?.fraction ?: 0f) * 12.dp.toPx()
+                renderEffect = if (radius >= 0.5f) androidx.compose.ui.graphics.BlurEffect(radius, radius) else null
+            } else Modifier)
             .dismissOnOutsidePress(
                 protectedBounds = hardwareVolumeOverlayBounds.takeIf { showHardwareVolumeOverlay },
                 onDismiss = {
@@ -1999,6 +2003,7 @@ fun MainContainer(
                                             ) { Text(androidx.compose.ui.res.stringResource(R.string.ui_continue_all)) }
                                         }
                                     }
+                                    DiscreetModeButton()
                                 }
                             }
                         )

@@ -1171,6 +1171,10 @@ fun SettingsScreen(
                         )
 
                         Text(
+                            text = appString(R.string.branch_identity),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        Text(
                             text = appString(R.string.ui_current_version_4f5e78, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold
@@ -1208,7 +1212,7 @@ fun SettingsScreen(
                             }
                             is AppUpdateState.UpdateAvailable -> {
                                 Text(
-                                    text = appString(R.string.ui_new_version_found, s.release.tagName),
+                                    text = appString(R.string.ui_new_version_found, s.release.versionName),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = colorScheme.textSecondary
                                 )
@@ -1242,7 +1246,7 @@ fun SettingsScreen(
                             }
                             is AppUpdateState.ReadyToInstall -> {
                                 Text(
-                                    text = appString(R.string.ui_download_completed, s.release.tagName),
+                                    text = appString(R.string.ui_download_completed, s.release.versionName),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = colorScheme.textSecondary
                                 )

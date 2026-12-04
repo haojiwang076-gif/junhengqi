@@ -1,5 +1,6 @@
 package com.asmr.player.ui.library
 
+import com.asmr.player.ui.common.liquidGlass
 import com.asmr.player.i18n.appString
 import com.asmr.player.R
 
@@ -2604,21 +2605,14 @@ private fun AlbumDetailSimilarWorkCard(
     val imageModel = rememberAlbumCoverImageModel(work.coverUrl)
     val containerColor = colorScheme.surface.copy(
         alpha = if (colorScheme.isDark) 0.72f else 0.84f
-    ).compositeOver(colorScheme.background)
+    )
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .height(76.dp)
             .clip(shape)
-            .background(containerColor)
-            .border(
-                width = 0.5.dp,
-                color = colorScheme.primaryStrong.copy(
-                    alpha = if (colorScheme.isDark) 0.22f else 0.14f
-                ),
-                shape = shape
-            )
+            .liquidGlass(shape, containerColor, useBackdrop = false)
             .clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically
     ) {

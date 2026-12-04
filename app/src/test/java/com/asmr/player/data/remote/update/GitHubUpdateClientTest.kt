@@ -66,6 +66,15 @@ class GitHubUpdateClientTest {
         assertEquals("AsmrPlayer-v1.2.0-universal.apk", selected?.name)
     }
 
+    @Test
+    fun rollingReleaseUsesNewestChangelogHeading() {
+        val client = GitHubUpdateClient(OkHttpClient(), supportedAbis = emptyList())
+        val version = client.releaseVersion("eara-asmr-eq-latest", "# 汐听\n\n## 1.5.3\n\n## 1.5.2")
+        assertEquals("1.5.3", version)
+        assertFalse(client.isNewerThanCurrent(version, "1.5.3-asmreq"))
+        assertTrue(client.isNewerThanCurrent(version, "1.5.2-asmreq"))
+    }
+
     private fun asset(name: String) = GitHubReleaseAsset(
         name = name,
         browserDownloadUrl = "https://example.com/$name"

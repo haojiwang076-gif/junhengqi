@@ -50,6 +50,9 @@ import com.asmr.player.ui.common.NonTouchableAppMessageOverlay
 import com.asmr.player.ui.common.PlayerModalSheet
 import com.asmr.player.ui.common.VisibleAppMessage
 import com.asmr.player.ui.common.LocalVisibleAppMessages
+import com.asmr.player.ui.common.LocalPlayerSheetBackdrop
+import com.asmr.player.ui.common.PlayerSheetBackdrop
+import com.asmr.player.ui.common.LocalSetDiscreetMode
 import com.asmr.player.ui.common.LocalHideArtwork
 import com.asmr.player.ui.theme.HuePalette
 import com.asmr.player.ui.theme.DefaultBrandPrimaryDark
@@ -461,6 +464,10 @@ class MainActivity : AppCompatActivity() {
 
             CompositionLocalProvider(
                 LocalThemeTransitionTrigger provides themeTransitionTrigger,
+                LocalPlayerSheetBackdrop provides remember { PlayerSheetBackdrop() },
+                LocalSetDiscreetMode provides { enabled ->
+                    lifecycleScope.launch { settingsRepository.setPrivacyModeEnabled(enabled) }
+                },
                 LocalHideArtwork provides hideArtwork
             ) {
             AsmrPlayerTheme(mode = mode, hue = globalHue) {
@@ -482,7 +489,6 @@ class MainActivity : AppCompatActivity() {
                         messageManager = messageManager,
                         listeningTracker = listeningTracker,
                         startRouteFromIntent = startRouteFromIntent,
-                        queueSheetVisible = overlaySheet == OverlaySheet.Queue,
                         onShowQueue = { overlaySheet = OverlaySheet.Queue },
                         onShowSleepTimer = { overlaySheet = OverlaySheet.SleepTimer },
                         onContentReady = { contentReady = true },
@@ -512,8 +518,7 @@ class MainActivity : AppCompatActivity() {
                     if (activeOverlaySheet != null) {
                         key(activeOverlaySheet) {
                             PlayerModalSheet(
-                                onDismissRequest = { overlaySheet = null },
-                                glass = activeOverlaySheet == OverlaySheet.Queue
+                                onDismissRequest = { overlaySheet = null }
                             ) { sheetMaxHeight ->
                                 when (activeOverlaySheet) {
                                     OverlaySheet.Queue -> QueueSheetContent(

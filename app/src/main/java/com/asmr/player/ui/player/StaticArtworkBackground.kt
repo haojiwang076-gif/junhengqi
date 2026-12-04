@@ -114,7 +114,7 @@ internal fun staticArtworkBackdropStyle(
             fraction = reveal
         ).dp,
         baseTintAlpha = lerpFloat(
-            start = if (isDark) 0.90f else 0.82f,
+            start = if (isDark) 0.60f else 0.82f,
             end = if (isDark) 0.40f else 0.26f,
             fraction = reveal
         ),
@@ -124,7 +124,7 @@ internal fun staticArtworkBackdropStyle(
             fraction = reveal
         ).takeIf { normalized > 0f } ?: 0f,
         overlayAlpha = lerpFloat(
-            start = if (isDark) 0.04f else 0.02f,
+            start = if (isDark) 0.21f else 0.02f,
             end = if (isDark) 0f else 0f,
             fraction = reveal
         ),
@@ -134,7 +134,7 @@ internal fun staticArtworkBackdropStyle(
             fraction = reveal
         ),
         scrimAlpha = lerpFloat(
-            start = if (isDark) 0.01f else 0f,
+            start = if (isDark) 0.14f else 0f,
             end = if (isDark) 0f else 0f,
             fraction = reveal
         )

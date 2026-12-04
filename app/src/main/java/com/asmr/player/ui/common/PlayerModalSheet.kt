@@ -1,6 +1,13 @@
 package com.asmr.player.ui.common
 
 import android.os.Build
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +35,16 @@ import androidx.compose.ui.unit.dp
 import com.asmr.player.R
 import kotlinx.coroutines.launch
 
+internal class PlayerSheetBackdrop {
+    private val visibleSheets = mutableStateMapOf<Any, Float>()
+    val fraction: Float get() = visibleSheets.values.maxOrNull() ?: 0f
+
+    fun update(key: Any, fraction: Float) { visibleSheets[key] = fraction.coerceIn(0f, 1f) }
+    fun remove(key: Any) { visibleSheets.remove(key) }
+}
+
+internal val LocalPlayerSheetBackdrop = compositionLocalOf<PlayerSheetBackdrop?> { null }
+
 private const val PlayerModalSheetMaxHeightFraction = 0.75f
 
 internal fun playerModalSheetMaxHeightDp(screenHeightDp: Int): Float =
@@ -37,7 +54,6 @@ internal fun playerModalSheetMaxHeightDp(screenHeightDp: Int): Float =
 @Composable
 internal fun PlayerModalSheet(
     onDismissRequest: () -> Unit,
-    glass: Boolean = false,
     containerColor: Color = MaterialTheme.colorScheme.background,
     contentColor: Color = MaterialTheme.colorScheme.onBackground,
     content: @Composable (maxHeight: Dp) -> Unit
@@ -47,20 +63,29 @@ internal fun PlayerModalSheet(
     val shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
 
     val blurred = Build.VERSION.SDK_INT >= 31 && LocalView.current.isHardwareAccelerated
-    val surface = if (glass) {
-        Modifier.liquidGlass(shape, containerColor.copy(alpha = if (blurred) 0.57f else 0.86f), useBackdrop = false)
-    } else Modifier
+    val dark = com.asmr.player.ui.theme.AsmrTheme.colorScheme.isDark
+    val tintAlpha = when {
+        !blurred -> 0.89f
+        dark -> 0.78f
+        else -> 0.72f
+    }
+    val surface = Modifier.liquidGlass(shape, containerColor.copy(alpha = tintAlpha), useBackdrop = false)
 
     key(configuration.screenWidthDp, configuration.screenHeightDp) {
         val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         val scope = rememberCoroutineScope()
+        val backdrop = LocalPlayerSheetBackdrop.current
+        val sheetKey = remember { Any() }
+        DisposableEffect(backdrop, sheetKey) {
+            onDispose { backdrop?.remove(sheetKey) }
+        }
         ModalBottomSheet(
             onDismissRequest = onDismissRequest,
             sheetMaxWidth = if (LocalTabletLayout.current.isTablet) 560.dp else 640.dp,
             sheetState = state,
             shape = shape,
-            containerColor = if (glass) Color.Transparent else containerColor,
-            dragHandle = if (glass) null else ({ BottomSheetDefaults.DragHandle() }),
+            containerColor = Color.Transparent,
+            dragHandle = null,
             contentColor = contentColor,
             scrimColor = Color.Black.copy(alpha = 0.32f),
             windowInsets = WindowInsets(0, 0, 0, 0)
@@ -69,10 +94,14 @@ internal fun PlayerModalSheet(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .onGloballyPositioned { coordinates ->
+                        val visibleHeight = coordinates.findRootCoordinates().size.height - coordinates.positionInRoot().y
+                        backdrop?.update(sheetKey, visibleHeight / coordinates.size.height.coerceAtLeast(1))
+                    }
                     .then(surface)
                     .windowInsetsPadding(StableWindowInsets.navigationBars)
             ) {
-                if (glass) {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     BottomSheetDefaults.DragHandle(
                         modifier = Modifier.clickable(onClickLabel = stringResource(R.string.ui_close)) {
                             scope.launch {
@@ -81,6 +110,7 @@ internal fun PlayerModalSheet(
                             }
                         }
                     )
+                    DiscreetModeButton(Modifier.align(Alignment.CenterEnd))
                 }
                 Box(Modifier.heightIn(max = maxHeight)) { content(maxHeight) }
             }

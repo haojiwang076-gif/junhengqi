@@ -3,6 +3,12 @@ package com.asmr.player.ui.common
 import com.asmr.player.i18n.appString
 import com.asmr.player.R
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -71,7 +77,7 @@ fun EqualizerPanel(
     val sliderDisabledActiveTrackColor = materialColorScheme.onSurfaceVariant.copy(alpha = if (colorScheme.isDark) 0.40f else 0.34f)
     val sliderDisabledInactiveTrackColor = materialColorScheme.onSurfaceVariant.copy(alpha = if (colorScheme.isDark) 0.30f else 0.24f)
     val sliderDisabledThumbColor = materialColorScheme.onSurfaceVariant.copy(alpha = if (colorScheme.isDark) 0.50f else 0.44f)
-    val moduleCardElevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    val moduleShape = RoundedCornerShape(18.dp)
     val moduleCardContainerColor = colorScheme.surfaceVariant.copy(alpha = 0.45f).compositeOver(materialColorScheme.surface)
     val sliderColors = SliderDefaults.colors(
         thumbColor = colorScheme.primary,
@@ -372,8 +378,9 @@ fun EqualizerPanel(
         content: @Composable ColumnScope.() -> Unit
     ) {
         Card(
-            colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceVariant.copy(alpha = 0.40f)),
-            elevation = moduleCardElevation
+            modifier = Modifier.liquidGlass(moduleShape, colorScheme.surface.copy(alpha = 0.48f), useBackdrop = false),
+            shape = moduleShape,
+            colors = CardDefaults.cardColors(containerColor = Color.Transparent, contentColor = colorScheme.textPrimary)
         ) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -392,9 +399,9 @@ fun EqualizerPanel(
                         )
                     }
                 }
-                if (expanded) {
+                AnimatedVisibility(visible = expanded, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
                     Column(
-                        modifier = Modifier.alpha(if (enabled) 1f else 0.45f),
+                        modifier = Modifier.alpha(if (enabled) 1f else 0.70f),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                         content = content
                     )

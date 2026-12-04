@@ -39,6 +39,7 @@ import androidx.media3.common.VideoSize
 import androidx.media3.ui.PlayerView
 import com.asmr.player.R
 import com.asmr.player.data.settings.LyricsPageSettings
+import com.asmr.player.ui.common.DiscreetModeButton
 import com.asmr.player.ui.common.LocalHideArtwork
 import com.asmr.player.ui.common.AsmrAsyncImage
 import com.asmr.player.ui.common.HorizontalStereoSpectrum
@@ -152,6 +153,7 @@ internal fun PlayerSurfaceHeader(
                     )
                 }
             }
+            DiscreetModeButton()
         }
         }
         if (showDivider) {

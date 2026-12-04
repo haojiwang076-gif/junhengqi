@@ -1,5 +1,6 @@
 package com.asmr.player.ui.search
 
+import com.asmr.player.ui.common.liquidGlass
 import com.asmr.player.i18n.appString
 import com.asmr.player.R
 
@@ -2101,12 +2102,6 @@ internal fun SearchPaginationHeader(
         if (isDark) 0.06f else 0.10f
     ).copy(alpha = if (isDark) 0.93f else 0.95f)
         .compositeOver(colorScheme.background)
-    val paginationBorderColor = if (isDark) {
-        Color.White.copy(alpha = 0.14f)
-    } else {
-        colorScheme.primaryStrong.copy(alpha = 0.14f)
-    }
-
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -2115,21 +2110,8 @@ internal fun SearchPaginationHeader(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .shadow(
-                    elevation = if (isDark) 10.dp else 6.dp,
-                    shape = RoundedCornerShape(12.dp),
-                    spotColor = if (isDark) Color.Black.copy(alpha = 0.8f) else Color.Black.copy(alpha = 0.25f),
-                    ambientColor = if (isDark) Color.Black.copy(alpha = 0.8f) else Color.Black.copy(alpha = 0.25f)
-                )
-                .then(
-                    Modifier.border(
-                        width = 1.dp,
-                        color = paginationBorderColor,
-                        shape = RoundedCornerShape(12.dp)
-                    )
-                )
+                .liquidGlass(RoundedCornerShape(12.dp), paginationContainerColor.copy(alpha = 0.84f), useBackdrop = false)
                 .clip(RoundedCornerShape(12.dp))
-                .background(paginationContainerColor)
                 .testTag(SEARCH_PAGINATION_TAG)
         ) {
             Box(

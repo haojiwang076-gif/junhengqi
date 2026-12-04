@@ -1,5 +1,6 @@
 package com.asmr.player.ui.downloads
 
+import com.asmr.player.ui.common.liquidGlass
 import com.asmr.player.i18n.appString
 import com.asmr.player.R
 
@@ -918,8 +919,12 @@ private fun TranslationTaskGroupCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(6.dp))
-            .background(if (selected) colors.primarySoft else colors.surface.copy(alpha = 0.5f))
+            .clip(RoundedCornerShape(14.dp))
+            .liquidGlass(
+                RoundedCornerShape(14.dp),
+                if (selected) colors.primarySoft else colors.surface.copy(alpha = 0.68f),
+                useBackdrop = false
+            )
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
@@ -1556,8 +1561,12 @@ private fun DownloadTaskCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(6.dp))
-            .background(if (selected) colors.primarySoft else colors.surface.copy(alpha = 0.5f))
+            .clip(RoundedCornerShape(14.dp))
+            .liquidGlass(
+                RoundedCornerShape(14.dp),
+                if (selected) colors.primarySoft else colors.surface.copy(alpha = 0.68f),
+                useBackdrop = false
+            )
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),

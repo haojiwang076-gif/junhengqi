@@ -63,7 +63,7 @@ internal fun EaraBrand(
             painter = painterResource(R.drawable.ic_launcher_foreground),
             contentDescription = null,
             tint = tint,
-            modifier = Modifier.size(38.dp)
+            modifier = Modifier.size(36.dp)
         )
         Text(
             text = appName,
