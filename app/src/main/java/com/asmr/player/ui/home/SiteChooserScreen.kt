@@ -26,6 +26,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,10 +44,15 @@ import com.asmr.player.ui.theme.AsmrTheme
 
 @Composable
 fun SiteChooserScreen(
+    onManualSubtitle: (String) -> Unit,
     onOpenLibrary: () -> Unit,
     onChooseSite: (CollectedSearchSource) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var uploadOpen by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    if (uploadOpen) com.asmr.player.community.HomeSubtitleUpload(
+        onManual = { work -> uploadOpen = false; onManualSubtitle(work) }, onClose = { uploadOpen = false }
+    )
     val colorScheme = AsmrTheme.colorScheme
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
@@ -73,6 +81,9 @@ fun SiteChooserScreen(
                 subtitle = appString(R.string.home_local_library_desc),
                 onClick = onOpenLibrary
             )
+            if (com.asmr.player.BuildConfig.COMMUNITY_URL.isNotEmpty()) {
+                SiteCard(Icons.Rounded.CloudUpload, "社区音频上传", "按 RJ 号上传音轨字幕", { uploadOpen = true })
+            }
             SiteCard(
                 icon = Icons.Rounded.Headphones,
                 title = "asmr.one",

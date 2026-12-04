@@ -490,6 +490,8 @@ internal fun albumHeaderDownloadEnabled(
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun AlbumDetailScreen(
+    requestedUploadWork: String? = null,
+    consumeUploadRequest: () -> Unit = {},
     windowSizeClass: WindowSizeClass,
     albumId: Long? = null,
     rjCode: String? = null,
@@ -655,7 +657,13 @@ fun AlbumDetailScreen(
                     val communityWork = model.rjCode.ifBlank { album.rjCode }.ifBlank { album.workId }.trim().uppercase()
                     val communityEnabled = com.asmr.player.BuildConfig.COMMUNITY_URL.isNotEmpty() &&
                         communityWork.isNotEmpty() && communityWork.length <= 96
-                    var communityOpen by remember(communityWork) { mutableStateOf(false) }
+                    var communityOpen by rememberSaveable(communityWork) { mutableStateOf(false) }
+                    LaunchedEffect(requestedUploadWork, communityWork) {
+                        if (communityEnabled && communityWork == requestedUploadWork) {
+                            communityOpen = true
+                            consumeUploadRequest()
+                        }
+                    }
                     if (communityOpen && communityEnabled) {
                         val targets = remember(model) {
                             val tracks = model.localAlbum?.tracks.orEmpty() + model.dlsiteTrialTracks +

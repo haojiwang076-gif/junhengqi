@@ -1011,6 +1011,7 @@ fun MainContainer(
     var submittedSearchSignal by rememberSaveable { mutableLongStateOf(0L) }
     var searchAssistInitialRequest by remember { mutableStateOf(SearchAssistSearchRequest()) }
     // 主页：每次打开 App 先选网站（不持久化），选好后在主页直接显示该站作品。
+    var uploadWork by rememberSaveable { mutableStateOf<String?>(null) }
     var homeSelectedSiteName by rememberSaveable { mutableStateOf<String?>(null) }
     var homeSiteSignal by rememberSaveable { mutableLongStateOf(0L) }
     // 在线搜索页：默认显示热门标签/热门搜索，提交后显示结果列表。
@@ -2180,6 +2181,7 @@ fun MainContainer(
                                             BackHandler(enabled = primaryRouteActive && homeSite != null) { homeSelectedSiteName = null }
                                             if (homeSite == null) {
                                                 com.asmr.player.ui.home.SiteChooserScreen(
+                                                    onManualSubtitle = { rj -> uploadWork = rj; navigator.openAlbumDetailByRj(rj) },
                                                     onOpenLibrary = { homeSelectedSiteName = HomeLocalLibrary },
                                                     onChooseSite = ::openCollectedSite
                                                 )
@@ -2698,6 +2700,8 @@ fun MainContainer(
                         }
                     ) { albumDetailViewModel, heroBlurLayerCache ->
                         AlbumDetailScreen(
+                            requestedUploadWork = uploadWork,
+                            consumeUploadRequest = { uploadWork = null },
                             windowSizeClass = windowSizeClass,
                             rjCode = rj,
                             initialTab = backStackEntry.arguments

@@ -64,11 +64,17 @@ internal class GeneratedSubtitleFileExporter(
     ): GeneratedSubtitleExportResult = withContext(Dispatchers.IO) {
         val track = database.trackDao().getTrackByIdOnce(trackId)
             ?: return@withContext GeneratedSubtitleExportResult.UnsupportedTrackLocation
+        val subtitles = database.trackDao().getSubtitlesForTrack(trackId).sortedWith(SUBTITLE_ORDER)
+        check(subtitles.isNotEmpty()) { appString(R.string.ui_no_subtitles_available_for_export) }
+        val body = renderChineseLrc(subtitles)
+        val album = database.albumDao().getAlbumById(track.albumId)
+        val work = album?.rjCode.orEmpty().ifBlank { album?.workId.orEmpty() }.trim().uppercase()
+        if (communityRjPattern.matches(work)) {
+            saveCommunityLrc(context, work, trackId, audioSubtitleName(track.path), body)
+        }
         val target = resolveTarget(track.path)
             ?: return@withContext GeneratedSubtitleExportResult.UnsupportedTrackLocation
         val source = LocalFileSnapshot.read(context, track.path)
-        val subtitles = database.trackDao().getSubtitlesForTrack(trackId).sortedWith(SUBTITLE_ORDER)
-        check(subtitles.isNotEmpty()) { appString(R.string.ui_no_subtitles_available_for_export) }
         val existing = storage.findFile(target.directory, target.fileName)
         expectedOutput?.let { requireOutputUnchanged(it) }
         if (existing != null && !overwriteExisting) {
@@ -81,7 +87,7 @@ internal class GeneratedSubtitleFileExporter(
             mimeType = LRC_MIME_TYPE
         )
         storage.openOutput(reference).buffered().use { output ->
-            output.write(renderChineseLrc(subtitles).toByteArray(Charsets.UTF_8))
+            output.write(body.toByteArray(Charsets.UTF_8))
         }
         source.requireUnchanged(context, track.path)
         check(storage.exists(reference)) { appString(R.string.ui_the_subtitle_file_was_moved_or_deleted) }
@@ -99,6 +105,21 @@ internal class GeneratedSubtitleFileExporter(
         val current = storage.findFile(snapshot.directory, snapshot.fileName)
         check(current == snapshot.reference) { appString(R.string.ui_the_subtitle_file_changed_during_this_task_writing) }
         snapshot.reference?.let { snapshot.version?.requireUnchanged(context, it) }
+    }
+
+    internal fun audioSubtitleName(path: String): String {
+        val uri = Uri.parse(path)
+        val name = if (uri.scheme == "content") storage.displayName(uri) else File(uri.path ?: path).name
+        return subtitleFileName(name.substringAfterLast('/'))
+    }
+
+    internal suspend fun siblingSubtitles(path: String): List<Pair<String, String>> {
+        val target = resolveTarget(path) ?: return emptyList()
+        val stem = target.fileName.removeSuffix(".lrc")
+        return listOf("lrc", "srt", "vtt").mapNotNull { ext ->
+            val name = "$stem.$ext"
+            storage.findFile(target.directory, name)?.let { name to it }
+        }
     }
 
     private fun resolveTarget(trackPath: String): SubtitleExportTarget? {
@@ -234,4 +255,20 @@ private fun formatLrcTime(timeMs: Long): String {
     val seconds = safeTimeMs / 1_000L % 60L
     val milliseconds = safeTimeMs % 1_000L
     return String.format(Locale.ROOT, "%02d:%02d.%03d", minutes, seconds, milliseconds)
+}
+
+internal val communityRjPattern = Regex("RJ[0-9]{6,12}")
+
+internal fun saveCommunityLrc(context: Context, work: String, trackId: Long, name: String, body: String) {
+    require(communityRjPattern.matches(work) && trackId > 0 && name == File(name).name && name.endsWith(".lrc"))
+    val directory = File(context.filesDir, "community-generated/$work/$trackId")
+    check(directory.isDirectory || directory.mkdirs() || directory.isDirectory)
+    val dest = File(directory, name)
+    val temp = File.createTempFile("lrc-", ".tmp", directory)
+    try {
+        temp.writeText(body)
+        check(temp.renameTo(dest))
+    } finally {
+        temp.delete()
+    }
 }

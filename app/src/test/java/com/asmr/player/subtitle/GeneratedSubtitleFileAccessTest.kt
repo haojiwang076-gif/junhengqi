@@ -22,6 +22,33 @@ import org.robolectric.annotation.Config
 @Config(application = com.asmr.player.LocalizedTestApplication::class, sdk = [34])
 class GeneratedSubtitleFileAccessTest {
     @Test
+    fun generatedFilesKeepAudioNamesWithinTheWorkAndTrack() = runBlocking {
+        val context = RuntimeEnvironment.getApplication()
+        val database = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).allowMainThreadQueries().build()
+        val root = Files.createTempDirectory(context.cacheDir.toPath(), "community-rj").toFile()
+        try {
+            val work = "RJ00012345"
+            val album = database.albumDao().insertAlbum(AlbumEntity(title = "作品", path = root.path, workId = work))
+            val exporter = GeneratedSubtitleFileExporter(context, database)
+            for (group in listOf("A", "B")) {
+                val folder = File(root, group).apply { mkdirs() }
+                val audio = File(folder, "01.flac").apply { writeText("audio") }
+                val track = database.trackDao().insertTrack(TrackEntity(albumId = album, title = "显示名", path = audio.path))
+                database.trackDao().insertSubtitles(listOf(SubtitleEntity(trackId = track, startMs = 0, endMs = 1000,
+                    text = group, japaneseText = "声")))
+                exporter.export(track)
+                assertEquals("[00:00.000]$group", File(context.filesDir, "community-generated/$work/$track/01.lrc").readText())
+                File(folder, "01.srt").writeText("1")
+                assertEquals(setOf("01.lrc", "01.srt"), exporter.siblingSubtitles(audio.path).map { it.first }.toSet())
+            }
+            assertEquals(2, database.trackDao().communityLocalTracks().size)
+        } finally {
+            database.close()
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
     fun externallyEditedSubtitleIsPreservedAndDeletedAudioIsNotRecreated() = runBlocking {
         val context = RuntimeEnvironment.getApplication()
         val database = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).allowMainThreadQueries().build()

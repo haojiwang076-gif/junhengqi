@@ -155,6 +155,9 @@ interface TrackDao {
     @Query("SELECT DISTINCT trackId FROM subtitles WHERE trackId IN (:trackIds)")
     suspend fun getTrackIdsWithSubtitles(trackIds: List<Long>): List<Long>
 
+    @Query("SELECT tracks.* FROM tracks INNER JOIN albums ON tracks.albumId = albums.id WHERE (UPPER(albums.rjCode) LIKE 'RJ%' OR UPPER(albums.workId) LIKE 'RJ%') AND tracks.path NOT LIKE 'http%' AND tracks.path NOT LIKE 'web://%' ORDER BY tracks.albumId, tracks.id")
+    suspend fun communityLocalTracks(): List<TrackEntity>
+
     @Query("SELECT DISTINCT trackId FROM subtitles WHERE TRIM(japaneseText) != '' ORDER BY trackId ASC")
     suspend fun getTrackIdsWithGeneratedSubtitles(): List<Long>
 

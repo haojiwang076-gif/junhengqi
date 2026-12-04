@@ -6,9 +6,14 @@
 
 > **THIS REPOSITORY AND ITS CONTENT WERE GENERATED 100% BY AI.**
 
-## Overview
+## 汐听播放器
 
-**汐听** 是基于 EaraAsmrPlayer 二次开发的 ASMR 播放器，采用独立的潮线标识和预设调音。原项目是一款专为 ASMR 内容打造的现代 Android 音频播放器。应用基于 **Jetpack Compose** 与 **Media3** 构建，将本地音频管理、在线作品发现、沉浸式播放、字幕处理和收听记录整合在统一体验中，并针对手机横屏与平板大屏进行了专门适配。
+汐听基于 EaraAsmrPlayer 二次开发，支持本地音频、在线作品、液态玻璃播放界面、ASMR 均衡器和逐轨中文字幕。
+
+- **本地收听**　从主页进入「本地库」，播放下载或导入的作品。
+- **生成字幕**　在「设置 → 翻译配置」选用语音识别模型并配置翻译 API，然后在本地作品详情生成字幕。
+- **分享字幕**　主页的「社区音频上传」自动检测应用生成的译文及本地音轨旁的同名 LRC、SRT 或 VTT 文件。已绑定 RJ 号的作品按编号分组，点音频对应的字幕文件名即可送审。手动上传时输入 RJ 号，再选择音轨和 LRC、SRT 或 VTT 文件。
+- **使用译本**　在作品详情的「社区字幕」选择已审核译本，可按使用人数或好评排序。
 
 ---
 
@@ -37,7 +42,7 @@
 
 ## Downloads
 
-从 [**GitHub Releases**](https://github.com/eValDoll/EaraAsmrPlayer/releases) 下载最新版本（tag `v*`，当前版本：`v1.2.5.1`）。
+[下载汐听 Android APK](https://github.com/haojiwang076-gif/junhengqi/releases/download/eara-asmr-eq-latest/EaraAsmrPlayer-ASMR-EQ.apk) · [版本记录](CHANGELOG-ASMR-EQ.md)
 
 ---
 
