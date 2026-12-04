@@ -3224,6 +3224,10 @@ fun MainContainer(
                         onEqualizerVisibilityChanged = { nowPlayingEqualizerVisible = it },
                         onVideoFullscreenChanged = { nowPlayingVideoFullscreen = it },
                         onBack = closeNowPlaying,
+                        onOpenWork = { albumId, workCode ->
+                            finalizeNowPlayingClose()
+                            navigator.openAlbumDetail(albumId, if (albumId == null) workCode else null)
+                        },
                         onRouteExitStarted = { exitDurationMs ->
                             nowPlayingBackdropExitDurationMs = exitDurationMs
                             if (isPhone && isLandscape) {

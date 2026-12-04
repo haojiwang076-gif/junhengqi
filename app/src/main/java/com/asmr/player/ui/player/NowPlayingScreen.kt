@@ -1122,6 +1122,7 @@ internal fun NowPlayingScreen(
     onShowQueue: () -> Unit,
     onShowSleepTimer: () -> Unit,
     onOpenPlaylistPicker: (MediaItem) -> Unit,
+    onOpenWork: (Long?, String?) -> Unit,
     viewModel: PlayerViewModel,
     playerBackgroundMode: PlayerBackgroundMode,
     coverBackgroundEnabled: Boolean,
@@ -1157,6 +1158,11 @@ internal fun NowPlayingScreen(
     val lyricsState by lyricsViewModel.uiState.collectAsStateWithLifecycle()
     val item = playback.currentMediaItem
     val metadata = item?.mediaMetadata
+    val format = rememberTrackFormat(item)
+    val albumId = metadata?.extras?.getLong("album_id")?.takeIf { it > 0L }
+    val workCode = metadata?.extras?.let { extras ->
+        extras.getString("rj_code").orEmpty().ifBlank { extras.getString(com.asmr.player.data.lyrics.EXTRA_ALBUM_WORK_ID).orEmpty() }
+    }?.takeIf { it.isNotBlank() }
     val canBindManualLyrics = lyricsTargetContextFromMediaItem(item) != null
     val colorScheme = AsmrTheme.colorScheme
     val playerContentColors = remember(colorScheme, playerBackgroundMode, coverBackgroundEnabled) {
@@ -1419,6 +1425,9 @@ internal fun NowPlayingScreen(
             }
         }
     }
+    val openCover: () -> Unit = {
+        if (albumId != null || workCode != null) onOpenWork(albumId, workCode) else showLyricsSurface()
+    }
     LaunchedEffect(
         useSplitLayout,
         isVideo,
@@ -1584,6 +1593,7 @@ internal fun NowPlayingScreen(
         ) {
             PlayerSurfaceHeader(
                 title = sharedHeaderTitle,
+                formatLabel = if (item != null && !isVideo) format.extension ?: format.codec ?: appString(R.string.track_format_unknown) else null,
                 isLandscape = isLandscape,
                 onNavigateUp = handleNavigateUp,
                 onShowSleepTimer = onShowSleepTimer,
@@ -1695,7 +1705,7 @@ internal fun NowPlayingScreen(
                                     renderVideoSurface = renderVideoSurface,
                                     videoFullscreen = videoFullscreen,
                                     onOpenVideoFullscreen = { videoFullscreen = true },
-                                    onOpenLyrics = showLyricsSurface,
+                                    onCoverClick = openCover,
                                     edgeBlendEnabled = false,
                                     edgeBlendColor = playerContentColors.background,
                                     videoBackdropColor = videoBackdropColor,
@@ -1886,7 +1896,7 @@ internal fun NowPlayingScreen(
                                 renderVideoSurface = renderVideoSurface,
                                 videoFullscreen = videoFullscreen,
                                 onOpenVideoFullscreen = { videoFullscreen = true },
-                                onOpenLyrics = showLyricsSurface,
+                                onCoverClick = openCover,
                                 edgeBlendEnabled = false,
                                 edgeBlendColor = if (playerCoverBackgroundEnabled) {
                                     playerThemeColors?.backdropTintColor ?: playerContentColors.background
@@ -2294,7 +2304,7 @@ internal fun NowPlayingScreen(
                                             renderVideoSurface = renderVideoSurface,
                                             videoFullscreen = videoFullscreen,
                                             onOpenVideoFullscreen = { videoFullscreen = true },
-                                            onOpenLyrics = showLyricsSurface,
+                                            onCoverClick = openCover,
                                             edgeBlendEnabled = false,
                                             edgeBlendColor = playerContentColors.background,
                                             videoBackdropColor = videoBackdropColor,
@@ -2712,7 +2722,7 @@ internal fun NowPlayingScreen(
             }
         }
 
-        if (showFormat) TrackFormatDialog(item) { showFormat = false }
+        if (showFormat) TrackFormatDialog(format) { showFormat = false }
         if (showInterruption) {
             val latest by viewModel.lastPlaybackInterruption.collectAsStateWithLifecycle()
             PlaybackInterruptionDialog(latest, onDismiss = { showInterruption = false })

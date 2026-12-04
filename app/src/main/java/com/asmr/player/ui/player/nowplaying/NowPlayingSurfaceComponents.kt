@@ -54,6 +54,7 @@ import kotlin.math.roundToInt
 @OptIn(ExperimentalFoundationApi::class)
 internal fun PlayerSurfaceHeader(
     title: String,
+    formatLabel: String?,
     isLandscape: Boolean,
     onNavigateUp: () -> Unit,
     onShowSleepTimer: () -> Unit,
@@ -96,22 +97,25 @@ internal fun PlayerSurfaceHeader(
                 tint = colorScheme.onSurface
             )
         }
-        if (showTitle) {
-            Text(
-                text = title.ifBlank { appString(R.string.ui_not_played) },
-                style = MaterialTheme.typography.titleSmall.copy(
-                    fontSize = if (isLandscape) 14.sp else 16.sp,
-                    shadow = headerShadow
-                ),
-                modifier = Modifier
-                    .weight(1f)
-                    .basicMarquee(),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                color = colorScheme.textPrimary
-            )
-        } else {
-            Spacer(modifier = Modifier.weight(1f))
+        Column(Modifier.weight(1f)) {
+            if (showTitle) {
+                Text(
+                    text = title.ifBlank { appString(R.string.ui_not_played) },
+                    style = MaterialTheme.typography.titleSmall.copy(
+                        fontSize = if (isLandscape) 14.sp else 16.sp,
+                        shadow = headerShadow
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .basicMarquee(),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = colorScheme.textPrimary
+                )
+            }
+            if (formatLabel != null) {
+                Text(formatLabel, style = MaterialTheme.typography.labelSmall, color = colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (onManualBindLyrics != null) {
@@ -283,7 +287,7 @@ internal fun ArtworkBox(
     renderVideoSurface: Boolean,
     videoFullscreen: Boolean,
     onOpenVideoFullscreen: () -> Unit,
-    onOpenLyrics: () -> Unit,
+    onCoverClick: () -> Unit,
     edgeBlendEnabled: Boolean,
     edgeBlendColor: Color,
     videoBackdropColor: Color,
@@ -332,7 +336,7 @@ internal fun ArtworkBox(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .clickable { onOpenLyrics() }
+                            .clickable(onClick = onCoverClick)
                     ) {
                         CoverArtworkEdgeBlend(
                             artworkModel = artwork,
@@ -366,7 +370,7 @@ internal fun ArtworkBox(
                     modifier = Modifier
                         .fillMaxSize()
                         .clip(shape)
-                        .clickable { onOpenLyrics() },
+                        .clickable(onClick = onCoverClick),
                 )
             }
         }
