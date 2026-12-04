@@ -652,6 +652,23 @@ fun AlbumDetailScreen(
                     }
                     val model = state.model
                     val album = model.displayAlbum
+                    val communityWork = model.rjCode.ifBlank { album.rjCode }.ifBlank { album.workId }.trim().uppercase()
+                    val communityEnabled = com.asmr.player.BuildConfig.COMMUNITY_URL.isNotEmpty() &&
+                        communityWork.isNotEmpty() && communityWork.length <= 96
+                    var communityOpen by remember(communityWork) { mutableStateOf(false) }
+                    if (communityOpen && communityEnabled) {
+                        val targets = remember(model) {
+                            val tracks = model.localAlbum?.tracks.orEmpty() + model.dlsiteTrialTracks +
+                                flattenAsmrOneTracksForUi(model.asmrOneTree).map { it.toTrack() } +
+                                flattenAsmrOneTracksForUi(model.dlsitePlayTree).map { it.toTrack() }
+                            tracks.mapNotNull { track ->
+                                com.asmr.player.data.lyrics.lyricsTargetContextFromMediaItem(
+                                    com.asmr.player.playback.MediaItemFactory.fromTrack(model.localAlbum ?: album, track)
+                                )
+                            }.distinctBy { com.asmr.player.community.trackKey(it) }
+                        }
+                        com.asmr.player.community.CommunityDialog(communityWork, targets) { communityOpen = false }
+                    }
                     val asmrOneTree = model.asmrOneTree
                     val localActionRj = remember(
                         model.baseRjCode,
@@ -1020,54 +1037,60 @@ fun AlbumDetailScreen(
                                     )
                                 }
                             }
-                            AlbumHeader(
-                                album = headerAlbum,
-                                resourceSourceName = model.resourceSource.name,
-                                dlsiteUrl = model.dlsiteWorkno.takeIf { it.isNotBlank() }?.let { "$DLSITE_DOMAIN${storeSegment()}/work/=/product_id/$it.html" }.orEmpty(),
-                                asmrOneUrl = model.asmrOneWorkId?.takeIf { it.isNotBlank() }?.let { "https://asmr.one/work/$it" }.orEmpty(),
-                                japaneseAsmrUrl = model.japaneseAsmrPageUrl,
-                                dlsiteEditions = headerDlsiteEditions,
-                                dlsiteSelectedLang = model.dlsiteSelectedLang,
-                                onDlsiteLangSelected = { viewModel.selectDlsiteLanguage(it) },
-                                showSaveAction = tab != 2,
-                                onDownloadClick = {
-                                    incrementalSource?.let { source ->
-                                        prepareIncrementalAlbumAction(
-                                            action = IncrementalAlbumAction.Download,
-                                            source = source,
-                                            tree = incrementalTree
-                                        )
-                                    }
-                                },
-                                showDlsitePlayLossless = tab == 2,
-                                onLosslessDownloadClick = {
-                                    viewModel.downloadDlsitePlayLosslessArchive()
-                                },
-                                onSaveClick = {
-                                    incrementalSource?.let { source ->
-                                        prepareIncrementalAlbumAction(
-                                            action = IncrementalAlbumAction.Save,
-                                            source = source,
-                                            tree = incrementalTree
-                                        )
-                                    }
-                                },
-                                downloadEnabled = headerDownloadEnabled,
-                                losslessDownloadEnabled = tab == 2 && resolvedInitialTarget && model.dlsitePlayTree.isNotEmpty(),
-                                saveEnabled = if (isLocalTab) headerDownloadEnabled else canUseAsmrOneTreeActions,
-                                showGroupButton = isLocalTab && model.localAlbum != null,
-                                onOpenGroupPicker = { id -> groupPickerAlbumId = id },
-                                introSessionKey = introSessionKey,
-                                animateIntro = shouldAnimateHeaderIntro,
-                                availableWidth = if (useLandscapeArtworkTide) {
-                                    landscapeHeaderAvailableWidth
-                                } else {
-                                    (maxWidth - AlbumDetailHorizontalPadding * 2).coerceAtLeast(0.dp)
-                                },
-                                messageManager = viewModel.messageManager,
-                                onMetaLongClick = ::openMetaActions,
-                                landscapeFloatingActions = useLandscapeArtworkTide
-                            )
+                            val headerWidth = maxWidth
+                            Column {
+                                AlbumHeader(
+                                    album = headerAlbum,
+                                    resourceSourceName = model.resourceSource.name,
+                                    dlsiteUrl = model.dlsiteWorkno.takeIf { it.isNotBlank() }?.let { "$DLSITE_DOMAIN${storeSegment()}/work/=/product_id/$it.html" }.orEmpty(),
+                                    asmrOneUrl = model.asmrOneWorkId?.takeIf { it.isNotBlank() }?.let { "https://asmr.one/work/$it" }.orEmpty(),
+                                    japaneseAsmrUrl = model.japaneseAsmrPageUrl,
+                                    dlsiteEditions = headerDlsiteEditions,
+                                    dlsiteSelectedLang = model.dlsiteSelectedLang,
+                                    onDlsiteLangSelected = { viewModel.selectDlsiteLanguage(it) },
+                                    showSaveAction = tab != 2,
+                                    onDownloadClick = {
+                                        incrementalSource?.let { source ->
+                                            prepareIncrementalAlbumAction(
+                                                action = IncrementalAlbumAction.Download,
+                                                source = source,
+                                                tree = incrementalTree
+                                            )
+                                        }
+                                    },
+                                    showDlsitePlayLossless = tab == 2,
+                                    onLosslessDownloadClick = {
+                                        viewModel.downloadDlsitePlayLosslessArchive()
+                                    },
+                                    onSaveClick = {
+                                        incrementalSource?.let { source ->
+                                            prepareIncrementalAlbumAction(
+                                                action = IncrementalAlbumAction.Save,
+                                                source = source,
+                                                tree = incrementalTree
+                                            )
+                                        }
+                                    },
+                                    downloadEnabled = headerDownloadEnabled,
+                                    losslessDownloadEnabled = tab == 2 && resolvedInitialTarget && model.dlsitePlayTree.isNotEmpty(),
+                                    saveEnabled = if (isLocalTab) headerDownloadEnabled else canUseAsmrOneTreeActions,
+                                    showGroupButton = isLocalTab && model.localAlbum != null,
+                                    onOpenGroupPicker = { id -> groupPickerAlbumId = id },
+                                    introSessionKey = introSessionKey,
+                                    animateIntro = shouldAnimateHeaderIntro,
+                                    availableWidth = if (useLandscapeArtworkTide) {
+                                        landscapeHeaderAvailableWidth
+                                    } else {
+                                        (headerWidth - AlbumDetailHorizontalPadding * 2).coerceAtLeast(0.dp)
+                                    },
+                                    messageManager = viewModel.messageManager,
+                                    onMetaLongClick = ::openMetaActions,
+                                    landscapeFloatingActions = useLandscapeArtworkTide
+                                )
+                                if (communityEnabled) {
+                                    TextButton(onClick = { communityOpen = true }) { Text("社区字幕") }
+                                }
+                            }
                         }
 
                         val listHeaderContent: @Composable (Int) -> Unit = { tab ->

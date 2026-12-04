@@ -87,6 +87,15 @@ android {
             ?: "https://github.com/haojiwang076-gif/EaraAsmrPlayer/releases/download/subtitle-model-parakeet-ja-int8/sherpa-onnx-runtime-1.13.2-android-arm64-v8a.zip"
 
     defaultConfig {
+        val communityUrl = providers.gradleProperty("COMMUNITY_URL").orElse(providers.environmentVariable("COMMUNITY_URL")).getOrElse("").trimEnd('/')
+        val communityKey = providers.gradleProperty("COMMUNITY_KEY").orElse(providers.environmentVariable("COMMUNITY_KEY")).getOrElse("")
+        require((communityUrl.isEmpty() && communityKey.isEmpty()) ||
+            (Regex("""https://[a-zA-Z0-9.-]+(:[0-9]+)?""").matches(communityUrl) &&
+             Regex("""sb_publishable_[A-Za-z0-9_-]+""").matches(communityKey))) {
+            "Configure COMMUNITY_URL and a Supabase publishable key together"
+        }
+        buildConfigField("String", "COMMUNITY_URL", "\"$communityUrl\"")
+        buildConfigField("String", "COMMUNITY_KEY", "\"$communityKey\"")
         applicationId = "com.asmr.player"
         // 和官方版用不同的包名，两个可以同时安装
         applicationIdSuffix = ".asmreq"

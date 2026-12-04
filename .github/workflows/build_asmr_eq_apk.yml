@@ -45,6 +45,9 @@ jobs:
           cp "$ks" "$HOME/.android/debug.keystore"
 
       - name: Build APK
+        env:
+          COMMUNITY_URL: ${{ vars.COMMUNITY_URL }}
+          COMMUNITY_KEY: ${{ vars.COMMUNITY_KEY }}
         shell: bash
         run: |
           set -euo pipefail
