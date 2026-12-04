@@ -68,7 +68,7 @@ android {
     val subtitleModelGitHubUrl =
         System.getenv("SUBTITLE_MODEL_GITHUB_URL")
             ?: (project.findProperty("SUBTITLE_MODEL_GITHUB_URL") as? String)
-            ?: "https://github.com/haojiwang076-gif/EaraAsmrPlayer/releases/download/subtitle-model-parakeet-ja-int8/"
+            ?: "https://github.com/eValDoll/EaraAsmrPlayer/releases/download/subtitle-model-parakeet-ja-int8/"
     val subtitleModelHuggingFaceUrl =
         System.getenv("SUBTITLE_MODEL_HUGGING_FACE_URL")
             ?: (project.findProperty("SUBTITLE_MODEL_HUGGING_FACE_URL") as? String)
@@ -80,11 +80,11 @@ android {
     val subtitleSenseVoiceGitHubUrl =
         System.getenv("SUBTITLE_SENSEVOICE_GITHUB_URL")
             ?: (project.findProperty("SUBTITLE_SENSEVOICE_GITHUB_URL") as? String)
-            ?: "https://github.com/haojiwang076-gif/EaraAsmrPlayer/releases/download/subtitle-model-parakeet-ja-int8/sensevoice-{fileName}"
+            ?: "https://github.com/eValDoll/EaraAsmrPlayer/releases/download/subtitle-model-parakeet-ja-int8/sensevoice-{fileName}"
     val subtitleRuntimeUrl =
         System.getenv("SUBTITLE_RUNTIME_URL")
             ?: (project.findProperty("SUBTITLE_RUNTIME_URL") as? String)
-            ?: "https://github.com/haojiwang076-gif/EaraAsmrPlayer/releases/download/subtitle-model-parakeet-ja-int8/sherpa-onnx-runtime-1.13.2-android-arm64-v8a.zip"
+            ?: "https://github.com/eValDoll/EaraAsmrPlayer/releases/download/subtitle-model-parakeet-ja-int8/sherpa-onnx-runtime-1.13.2-android-arm64-v8a.zip"
 
     defaultConfig {
         val communityUrl = providers.gradleProperty("COMMUNITY_URL").orElse(providers.environmentVariable("COMMUNITY_URL")).getOrElse("").trimEnd('/')
@@ -102,8 +102,8 @@ android {
         versionNameSuffix = "-asmreq"
         minSdk = 24
         targetSdk = 34
-        versionCode = 10505
-        versionName = "1.5.5"
+        versionCode = 10506
+        versionName = "1.5.6"
         buildConfigField("String", "UPDATE_REPO_OWNER", "\"haojiwang076-gif\"")
         buildConfigField("String", "UPDATE_REPO_NAME", "\"junhengqi\"")
         buildConfigField("String", "LISTEN_TOGETHER_BASE_URL", "\"$listenTogetherBaseUrl\"")
