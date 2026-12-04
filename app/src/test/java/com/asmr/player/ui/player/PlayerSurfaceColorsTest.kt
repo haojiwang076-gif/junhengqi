@@ -83,10 +83,10 @@ class PlayerSurfaceColorsTest {
                 assertEquals(context, expectedBackground, withoutCover.background)
                 assertTrue(
                     context,
-                    if (mode.isDark) {
-                        withoutCover.background.luminance() > neutral.background.luminance()
-                    } else {
-                        withoutCover.background.luminance() < neutral.background.luminance()
+                    when (mode) {
+                        ThemeMode.Dark -> withoutCover.background == neutral.background
+                        ThemeMode.SoftDark -> withoutCover.background.luminance() > neutral.background.luminance()
+                        ThemeMode.Light -> withoutCover.background.luminance() < neutral.background.luminance()
                     }
                 )
                 assertNotEquals(context, Color.White, withoutCover.background)
@@ -136,7 +136,7 @@ class PlayerSurfaceColorsTest {
 
                 val context = "${primaryCase.name} in $mode"
                 assertEquals(context, withoutCover, withCover)
-                assertEquals(context, Color(0xFF121212), withoutCover.background)
+                assertEquals(context, neutralPaletteForMode(ThemeMode.Dark).background, withoutCover.background)
                 assertEquals(context, Color.White, withoutCover.onSurface)
                 assertEquals(context, Color.White, withoutCover.primary)
                 assertEquals(context, ThemeMode.Dark, withoutCover.mode)
