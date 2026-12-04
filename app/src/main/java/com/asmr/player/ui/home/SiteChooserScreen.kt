@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material3.Icon
@@ -38,9 +39,9 @@ import com.asmr.player.ui.common.LocalBottomOverlayPadding
 import com.asmr.player.ui.common.LocalMainHeaderPadding
 import com.asmr.player.ui.theme.AsmrTheme
 
-/** 首页：先选择进入 asmr.one 还是 jp-asmr，选完直接打开该站的作品列表。 */
 @Composable
 fun SiteChooserScreen(
+    onOpenLibrary: () -> Unit,
     onChooseSite: (CollectedSearchSource) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -65,12 +66,13 @@ fun SiteChooserScreen(
                 fontWeight = FontWeight.SemiBold,
                 color = colorScheme.textPrimary
             )
-            Text(
-                appString(R.string.home_choose_site_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = colorScheme.textSecondary
-            )
             Spacer(Modifier.height(4.dp))
+            SiteCard(
+                icon = Icons.Rounded.Folder,
+                title = appString(R.string.ui_library),
+                subtitle = appString(R.string.home_local_library_desc),
+                onClick = onOpenLibrary
+            )
             SiteCard(
                 icon = Icons.Rounded.Headphones,
                 title = "asmr.one",

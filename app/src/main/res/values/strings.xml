@@ -1355,8 +1355,8 @@
     <string name="peq_delete">Delete band</string>
     <string name="peq_curve_legend">Solid: L / dashed: R</string>
     <string name="peq_title">Parametric EQ (tap a dot or band card to edit)</string>
-    <string name="home_choose_site_title">Choose a site</string>
-    <string name="home_choose_site_subtitle">Pick where to browse works. You can switch any time from the home tab.</string>
+    <string name="home_choose_site_title">Browse works</string>
+    <string name="home_local_library_desc">Play downloaded and imported audio</string>
     <string name="home_site_asmr_one_desc">Browse and stream works from asmr.one</string>
     <string name="home_site_jp_asmr_desc">Browse and stream works from jp-asmr</string>
     <string name="favorites_works_empty">No favorite works yet. Tap the heart on a work to save it here.</string>

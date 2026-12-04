@@ -247,6 +247,7 @@ internal data class BatchPlaylistPickerRequest(
 private const val SecondaryPageEnterDurationMs = 440
 private const val SecondaryPageExitDurationMs = 420
 private const val SecondaryPageTouchBlockDurationMs = 320
+private const val HomeLocalLibrary = "local_library"
 private const val AlbumDetailPresentedStateKey = "album_detail_presented"
 private const val PrimaryPagerSnapThreshold = 0.16f
 private const val PrimaryPageSelectionQuietWindowMs = 200L
@@ -1758,7 +1759,7 @@ fun MainContainer(
                                 } else ""
                                 val appName = stringResource(R.string.app_name)
                                 val titleText = when {
-                                    resolvedTitleRoute == "library" -> appString(R.string.nav_home_sites)
+                                    resolvedTitleRoute == "library" -> appString(if (homeSelectedSiteName == HomeLocalLibrary) R.string.ui_library else R.string.nav_home_sites)
                                     resolvedTitleRoute == "library_filter" -> appString(R.string.ui_filter)
                                     resolvedTitleRoute == "search" -> appString(R.string.ui_search)
                                     resolvedTitleRoute == Routes.SearchAssist -> appString(R.string.ui_search)
@@ -1882,7 +1883,7 @@ fun MainContainer(
                                             }
                                         }
                                     }
-                                    if (false && headerActionRoute == "library") {
+                                    if (headerActionRoute == "library" && homeSelectedSiteName == HomeLocalLibrary) {
                                         val viewMode by libraryViewModel.libraryViewMode.collectAsStateWithLifecycle()
                                         if (viewMode != null) {
                                             var viewMenuExpanded by remember { mutableStateOf(false) }
@@ -2176,13 +2177,43 @@ fun MainContainer(
                                             }
                                             LaunchedEffect(Unit) { initialLibraryContentReady.complete(Unit) }
                                             val homeSite = homeSelectedSiteName
+                                            BackHandler(enabled = primaryRouteActive && homeSite != null) { homeSelectedSiteName = null }
                                             if (homeSite == null) {
                                                 com.asmr.player.ui.home.SiteChooserScreen(
-                                                    onChooseSite = { source -> openCollectedSite(source) }
+                                                    onOpenLibrary = { homeSelectedSiteName = HomeLocalLibrary },
+                                                    onChooseSite = ::openCollectedSite
+                                                )
+                                            } else if (homeSite == HomeLocalLibrary) {
+                                                LibraryScreen(
+                                                    windowSizeClass = windowSizeClass,
+                                                    isActive = primaryRouteActive,
+                                                    isDataActive = primaryRouteDataActive,
+                                                    scrollToTopSignal = libraryScrollToTopSignal,
+                                                    onAlbumClick = { album ->
+                                                        AlbumCoverHintStore.recordLocalAlbum(album)
+                                                        navigator.openAlbumDetail(
+                                                            albumId = album.id,
+                                                            rj = null
+                                                        )
+                                                    },
+                                                    onPlayTracks = { album, tracks, startTrack ->
+                                                        scope.launch {
+                                                            if (playerViewModel.playTracksPrepared(album, tracks, startTrack)) {
+                                                                requestMiniPlayerPlayFeedback()
+                                                            }
+                                                        }
+                                                    },
+                                                    onOpenPlaylistPicker = { item ->
+                                                        albumBatchPlaylistPickerRequest = BatchPlaylistPickerRequest(listOf(item))
+                                                    },
+                                                    onOpenGroupPicker = { albumId ->
+                                                        libraryGroupPickerAlbumId = albumId
+                                                    },
+                                                    onOpenFilterScreen = { navController.navigateSingleTop("library_filter") },
+                                                    onSearchKeyword = ::submitMetaSearchKeyword,
+                                                    viewModel = libraryViewModel
                                                 )
                                             } else {
-                                                // 返回键回到选站页
-                                                BackHandler(enabled = primaryRouteActive) { homeSelectedSiteName = null }
                                                 val homeSearchViewModel: SearchViewModel =
                                                     hiltViewModel(activityViewModelStoreOwner, key = "home_site_list")
                                                 SearchScreen(
