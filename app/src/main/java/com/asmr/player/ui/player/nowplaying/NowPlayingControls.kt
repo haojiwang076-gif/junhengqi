@@ -402,6 +402,16 @@ private fun PlaybackActionButtons(
     }
 }
 
+@Composable
+internal fun BufferingIndicator(size: Dp, color: Color) {
+    val description = appString(R.string.buffering_pause)
+    CircularProgressIndicator(
+        modifier = Modifier.size(size).semantics { stateDescription = description },
+        strokeWidth = 2.dp,
+        color = color
+    )
+}
+
 internal fun nextPlaybackRequest(
     optimisticIsPlaying: Boolean?,
     playWhenReady: Boolean
@@ -463,7 +473,9 @@ private fun PlaybackCoreButtons(
         interactionSource = playbackInteraction,
         colors = IconButtonDefaults.iconButtonColors(contentColor = contentColor)
     ) {
-        AnimatedContent(
+        if (isPlaying && playback.playbackState == Player.STATE_BUFFERING) {
+            BufferingIndicator(playIconSize * 0.62f, contentColor)
+        } else AnimatedContent(
             targetState = isPlaying,
             transitionSpec = {
                 (fadeIn(tween(durationMillis = 120)) + scaleIn(tween(durationMillis = 120), initialScale = 0.9f)) togetherWith

@@ -1394,4 +1394,10 @@
     <string name="playback_interruption_timestamp">%1$s %2$s</string>
     <string name="eq_preset_strength_value">Preset strength %1$d%%</string>
     <string name="branch_identity">Tidelilt · Based on EaraAsmrPlayer</string>
+    <string name="buffering_pause">Buffering, tap to pause</string>
+    <string name="track_format_title">Audio format</string>
+    <string name="track_extension">File extension</string>
+    <string name="track_codec">Audio encoding</string>
+    <string name="track_format_unknown">Unknown</string>
+    <string name="playback_rebuffering">Playback waited for more audio data for at least two seconds.</string>
 </resources>

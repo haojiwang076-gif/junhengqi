@@ -149,6 +149,10 @@ fun MiniPlayer(
             .map { it.playWhenReady }
             .distinctUntilChanged()
     }.collectAsStateWithLifecycle(initialValue = false)
+    val buffering by remember(viewModel) {
+        viewModel.playback.map { it.playbackState == androidx.media3.common.Player.STATE_BUFFERING }
+            .distinctUntilChanged()
+    }.collectAsStateWithLifecycle(initialValue = false)
     val progressState = remember(viewModel, displayMode) {
         if (displayMode == MiniPlayerDisplayMode.Expanded) {
             viewModel.playback
@@ -387,7 +391,9 @@ fun MiniPlayer(
                                         modifier = Modifier.size(controlsButtonSize),
                                         interactionSource = playbackInteraction
                                     ) {
-                                        Icon(
+                                        if (isPlayingEffective && buffering) {
+                                            BufferingIndicator(playbackIconSize, colorScheme.primary)
+                                        } else Icon(
                                             imageVector = if (isPlayingEffective) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                                             contentDescription = appString(
                                                 if (isPlayingEffective) R.string.ui_pause else R.string.ui_play

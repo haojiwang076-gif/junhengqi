@@ -450,6 +450,9 @@ class PlaybackService : MediaSessionService() {
         }
         
         exoPlayer.addListener(object : androidx.media3.common.Player.Listener {
+            private var previouslyPlaying = false
+            private var bufferingNotice: Job? = null
+
             override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
                 val item = exoPlayer.currentMediaItem ?: return
                 val format = tracks.groups.asSequence()
@@ -558,6 +561,21 @@ class PlaybackService : MediaSessionService() {
             }
 
             override fun onEvents(player: Player, events: Player.Events) {
+                val repositioned = events.contains(Player.EVENT_MEDIA_ITEM_TRANSITION) ||
+                    events.contains(Player.EVENT_POSITION_DISCONTINUITY)
+                if (repositioned || !player.playWhenReady || player.playbackState != Player.STATE_BUFFERING) {
+                    bufferingNotice?.cancel()
+                    bufferingNotice = null
+                } else if (previouslyPlaying && bufferingNotice == null) {
+                    bufferingNotice = serviceScope.launch {
+                        delay(2_000)
+                        if (player.playWhenReady && player.playbackState == Player.STATE_BUFFERING) {
+                            interruptions.record(PlaybackInterruptionReason.Rebuffering)
+                        }
+                    }
+                }
+                previouslyPlaying = player.isPlaying
+
                 updatePlaylistPlaybackProgress(
                     force = events.contains(Player.EVENT_IS_PLAYING_CHANGED) ||
                         events.contains(Player.EVENT_MEDIA_ITEM_TRANSITION) ||

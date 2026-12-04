@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 enum class PlaybackInterruptionReason(@StringRes val label: Int) {
     AudioOutputDisconnected(R.string.playback_interruption_output),
     AudioFocus(R.string.playback_interruption_focus),
+    Rebuffering(R.string.playback_rebuffering),
     SleepTimer(R.string.playback_interruption_timer),
     NetworkRecoveryFailed(R.string.playback_interruption_network),
     Unknown(R.string.playback_interruption_unknown)

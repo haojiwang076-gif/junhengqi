@@ -58,6 +58,7 @@ internal fun PlayerSurfaceHeader(
     onNavigateUp: () -> Unit,
     onShowSleepTimer: () -> Unit,
     onShowQueue: () -> Unit,
+    onShowFormat: () -> Unit,
     onShowInterruption: () -> Unit,
     onManualBindLyrics: (() -> Unit)? = null,
     navigationEnabled: Boolean,
@@ -144,6 +145,10 @@ internal fun PlayerSurfaceHeader(
                     Icon(Icons.Rounded.MoreVert, contentDescription = appString(R.string.playback_more))
                 }
                 DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                    DropdownMenuItem(
+                        text = { Text(appString(R.string.track_format_title)) },
+                        onClick = { menuExpanded = false; onShowFormat() }
+                    )
                     DropdownMenuItem(
                         text = { Text(appString(R.string.playback_interruption_title)) },
                         onClick = {

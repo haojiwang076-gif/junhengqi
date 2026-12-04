@@ -107,7 +107,8 @@ internal fun Modifier.liquidGlass(
         val sampleDensity = Density(density, fontScale)
         val sampleDirection = layoutDirection
         if (Build.VERSION.SDK_INT >= 33 && lens != null && sample != null) {
-            sample.renderEffect = lens.effect(size.width, size.height, 1.dp.toPx())
+            val radius = (outline as? Outline.Rounded)?.roundRect?.topLeftCornerRadius?.x ?: 0f
+            sample.renderEffect = lens.effect(size.width, size.height, 1.dp.toPx(), radius)
         }
         onDrawWithContent {
             clipPath(path) {
@@ -148,15 +149,19 @@ private class GlassLens {
         uniform shader content;
         uniform float2 bounds;
         uniform float density;
+        uniform float corner;
 
         half4 main(float2 point) {
-            float radius = max(min(bounds.x, bounds.y) * 0.5, 1.0);
+            float radius = min(corner, min(bounds.x, bounds.y) * 0.5);
             float2 centered = point - bounds * 0.5;
-            float2 capsule = float2(max(abs(centered.x) - max(bounds.x * 0.5 - radius, 0.0), 0.0), abs(centered.y));
-            float edge = smoothstep(radius - 12.0 * density, radius, length(capsule));
-            float2 normal = sign(centered) * capsule / max(length(capsule), 1.0);
+            float2 q = abs(centered) - bounds * 0.5 + radius;
+            float2 outside = max(q, float2(0.0));
+            float distance = length(outside) + min(max(q.x, q.y), 0.0) - radius;
+            float edge = smoothstep(-8.0 * density, 0.0, distance);
+            float2 axis = q.x > q.y ? float2(1.0, 0.0) : float2(0.0, 1.0);
+            float2 normal = sign(centered) * (length(outside) > 0.001 ? outside / max(length(outside), 0.001) : axis);
             float2 margin = min(float2(1.0), bounds * 0.5);
-            float2 uv = clamp(point - normal * edge * 7.0 * density, margin, bounds - margin);
+            float2 uv = clamp(point - normal * edge * 4.0 * density, margin, bounds - margin);
             float2 tap = float2(4.0 * density);
             half4 color = content.eval(uv) * 0.28;
             color += (content.eval(clamp(uv + float2(tap.x, 0.0), margin, bounds - margin)) +
@@ -172,9 +177,10 @@ private class GlassLens {
         """.trimIndent()
     )
 
-    fun effect(width: Float, height: Float, density: Float): androidx.compose.ui.graphics.RenderEffect {
+    fun effect(width: Float, height: Float, density: Float, radius: Float): androidx.compose.ui.graphics.RenderEffect {
         shader.setFloatUniform("bounds", width.coerceAtLeast(1f), height.coerceAtLeast(1f))
         shader.setFloatUniform("density", density)
+        shader.setFloatUniform("corner", radius)
         return RenderEffect.createRuntimeShaderEffect(shader, "content").asComposeRenderEffect()
     }
 }

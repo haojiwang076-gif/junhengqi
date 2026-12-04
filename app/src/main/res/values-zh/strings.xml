@@ -1394,4 +1394,10 @@
     <string name="playback_interruption_timestamp">%1$s %2$s</string>
     <string name="eq_preset_strength_value">预设强度 %1$d%%</string>
     <string name="branch_identity">汐听 · 基于 EaraAsmrPlayer 二次开发</string>
+    <string name="buffering_pause">正在缓冲，点按可暂停</string>
+    <string name="track_format_title">音频格式</string>
+    <string name="track_extension">文件扩展名</string>
+    <string name="track_codec">音频编码</string>
+    <string name="track_format_unknown">未知</string>
+    <string name="playback_rebuffering">播放中等待音频数据至少两秒。</string>
 </resources>

@@ -1357,6 +1357,7 @@ internal fun NowPlayingScreen(
         accentColor = playerAccentColor,
         colorScheme = playerContentColors
     )
+    var showFormat by rememberSaveable { mutableStateOf(false) }
     var showInterruption by rememberSaveable { mutableStateOf(false) }
     var tabletQueueExpanded by rememberSaveable { mutableStateOf(true) }
     var tabletQueueInteractionTick by remember { mutableIntStateOf(0) }
@@ -1587,6 +1588,7 @@ internal fun NowPlayingScreen(
                 onNavigateUp = handleNavigateUp,
                 onShowSleepTimer = onShowSleepTimer,
                 onShowQueue = onShowQueue,
+                onShowFormat = { showFormat = true },
                 onShowInterruption = { showInterruption = true },
                 onManualBindLyrics = if (surfaceMode == NowPlayingSurfaceMode.LYRICS) openManualLyricsAction else null,
                 navigationEnabled = !pendingRouteExit,
@@ -2710,6 +2712,7 @@ internal fun NowPlayingScreen(
             }
         }
 
+        if (showFormat) TrackFormatDialog(item) { showFormat = false }
         if (showInterruption) {
             val latest by viewModel.lastPlaybackInterruption.collectAsStateWithLifecycle()
             PlaybackInterruptionDialog(latest, onDismiss = { showInterruption = false })
