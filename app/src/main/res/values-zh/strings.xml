@@ -1383,4 +1383,14 @@
     <string name="ui_privacy_mode">防社死模式</string>
     <string name="ui_privacy_mode_summary">隐藏封面、图片和播放详情</string>
     <string name="ui_privacy_mode_explanation">隐藏封面、图片预览和图片背景，同时隐藏系统播放详情并暂停应用外的浮动歌词。Android 13 及以上也会隐藏最近任务预览。播放、截图和录屏照常可用。</string>
+    <string name="playback_more">更多播放选项</string>
+    <string name="playback_interruption_title">最近一次播放中断</string>
+    <string name="playback_interruption_empty">还没有播放中断记录</string>
+    <string name="playback_interruption_output">音频输出设备已断开</string>
+    <string name="playback_interruption_focus">Android 报告音频焦点已丢失或暂不可用</string>
+    <string name="playback_interruption_timer">定时关闭时间已到</string>
+    <string name="playback_interruption_network">网络重试后仍未恢复播放</string>
+    <string name="playback_interruption_unknown">未能确定原因</string>
+    <string name="playback_interruption_timestamp">%1$s %2$s</string>
+    <string name="eq_preset_strength_value">预设强度 %1$d%%</string>
 </resources>

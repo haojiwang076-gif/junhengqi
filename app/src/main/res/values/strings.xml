@@ -1383,4 +1383,14 @@
     <string name="ui_privacy_mode">Discreet mode</string>
     <string name="ui_privacy_mode_summary">Hide artwork and playback details</string>
     <string name="ui_privacy_mode_explanation">Hides cover art, image previews and artwork backgrounds. It also hides system playback details, pauses floating lyrics outside the app and hides the recent-app preview on Android 13 and later. Playback, screenshots and screen recording stay available.</string>
+    <string name="playback_more">More playback options</string>
+    <string name="playback_interruption_title">Last playback interruption</string>
+    <string name="playback_interruption_empty">No playback interruption recorded yet.</string>
+    <string name="playback_interruption_output">The audio output disconnected.</string>
+    <string name="playback_interruption_focus">Android reported that audio focus was lost or unavailable.</string>
+    <string name="playback_interruption_timer">The sleep timer ended.</string>
+    <string name="playback_interruption_network">Playback could not recover after network retries.</string>
+    <string name="playback_interruption_unknown">Could not determine the cause.</string>
+    <string name="playback_interruption_timestamp">%1$s %2$s</string>
+    <string name="eq_preset_strength_value">Preset strength %1$d%%</string>
 </resources>

@@ -26,6 +26,7 @@ import com.asmr.player.listentogether.ListenTogetherStatus
 import com.asmr.player.listentogether.ListenTogetherTrackIdentity
 import com.asmr.player.listentogether.ListenTogetherUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import com.asmr.player.playback.PlaybackInterruptionStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -119,8 +120,11 @@ class PlayerViewModel @Inject constructor(
     private val manualLyricsSourceRepository: ManualLyricsSourceRepository,
     private val listenTogetherIdentityResolver: ListenTogetherIdentityResolver,
     private val listenTogetherRepository: ListenTogetherRepository,
-    private val messageManager: MessageManager
+    private val messageManager: MessageManager,
+    interruptions: PlaybackInterruptionStore
 ) : ViewModel() {
+    val lastPlaybackInterruption = interruptions.latest
+
     private val playlistPlaybackTarget = MutableStateFlow<PlaylistPlaybackTarget?>(null)
     private var playlistPlaybackTargetResetJob: Job? = null
     private var playlistQueuePreparationJob: Job? = null
@@ -276,6 +280,7 @@ class PlayerViewModel @Inject constructor(
                         putIntArray("levels", settings.bandLevels.toIntArray())
                         putString("parametricBands", ParametricEq.encode(settings.parametricBands))
                         putFloat("eqPreampDb", settings.eqPreampDb)
+                        putInt("eqPresetStrengthPercent", settings.eqPresetStrengthPercent)
                         putFloat("deEsserAmount", settings.deEsserAmount)
                         putInt("crossfeedLevel", settings.crossfeedLevel)
                         putInt("virtualizer", settings.virtualizerStrength)

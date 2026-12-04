@@ -47,7 +47,8 @@ data class EqualizerSettings(
     val sceneEffectExpanded: Boolean = true,
     val speedPitchEnabled: Boolean = true,
     val speedPitchExpanded: Boolean = true,
-    val equalizerExpanded: Boolean = true
+    val equalizerExpanded: Boolean = true,
+    val eqPresetStrengthPercent: Int = 100
 )
 
 /** 实际生效的参数均衡频段。 */
@@ -99,6 +100,7 @@ class AudioEffectController @Inject constructor(
             bandLevels = levels,
             parametricBands = parametricBands,
             eqPreampDb = eqPreampDb,
+            eqPresetStrengthPercent = (prefs[SettingsKeys.EQ_PRESET_STRENGTH] ?: 100).coerceIn(0, 150),
             deEsserAmount = deEsserAmount,
             crossfeedLevel = crossfeedLevel,
             virtualizerStrength = virt,

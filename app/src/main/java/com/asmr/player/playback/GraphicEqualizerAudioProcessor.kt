@@ -43,6 +43,12 @@ class GraphicEqualizerAudioProcessor : BaseAudioProcessor(), RuntimeAudioProcess
     private var pendingEnabled = false
     private var pendingBands: List<ParametricEqBand> = emptyList()
     private var pendingPreampDb = 0f
+    private var pendingStrength = 1f
+    private var headroomBands: List<ParametricEqBand> = emptyList()
+    private var headroomSampleRate = 0
+    private var headroomStrength = 1f
+    private var headroomPreampDb = 0f
+    private var compensatedPreampDb = 0f
     private var settingsDirty = true
 
     @Volatile
@@ -123,13 +129,15 @@ class GraphicEqualizerAudioProcessor : BaseAudioProcessor(), RuntimeAudioProcess
         setParametric(ParametricEq.fromLegacyLevels(levels), pendingPreampDb)
     }
 
-    fun setParametric(bands: List<ParametricEqBand>, preampDb: Float) {
+    fun setParametric(bands: List<ParametricEqBand>, preampDb: Float, strengthPercent: Int = 100) {
         val normalized = bands.take(ParametricEq.MAX_BANDS).map { it.sanitized() }
         val preamp = preampDb.coerceIn(ParametricEq.MIN_PREAMP_DB, ParametricEq.MAX_PREAMP_DB)
+        val strength = strengthPercent.coerceIn(0, 150) / 100f
         synchronized(lock) {
-            if (pendingBands != normalized || pendingPreampDb != preamp) {
+            if (pendingBands != normalized || pendingPreampDb != preamp || pendingStrength != strength) {
                 pendingBands = normalized
                 pendingPreampDb = preamp
+                pendingStrength = strength
                 settingsDirty = true
                 updateRuntimeActiveLocked()
             }
@@ -168,7 +176,7 @@ class GraphicEqualizerAudioProcessor : BaseAudioProcessor(), RuntimeAudioProcess
     }
 
     private fun updateRuntimeActiveLocked() {
-        val eqActive = pendingEnabled && (
+        val eqActive = pendingEnabled && pendingStrength > 0f && (
             abs(pendingPreampDb) > 0.01f || pendingBands.any { band ->
                 band.enabled && (!band.filterType.usesGain || abs(band.gainDb) > 0.01f)
             }
@@ -240,6 +248,7 @@ class GraphicEqualizerAudioProcessor : BaseAudioProcessor(), RuntimeAudioProcess
         val enabled: Boolean
         val bands: List<ParametricEqBand>
         val preampDb: Float
+        val strength: Float
         val deEsserAmount: Float
         val crossfeedLevel: Int
         synchronized(lock) {
@@ -249,6 +258,7 @@ class GraphicEqualizerAudioProcessor : BaseAudioProcessor(), RuntimeAudioProcess
             enabled = pendingEnabled
             bands = pendingBands
             preampDb = pendingPreampDb
+            strength = pendingStrength
             deEsserAmount = pendingDeEsserAmount
             crossfeedLevel = pendingCrossfeedLevel
             settingsDirty = false
@@ -260,7 +270,7 @@ class GraphicEqualizerAudioProcessor : BaseAudioProcessor(), RuntimeAudioProcess
         configureDeEsser(deEsserAmount, sampleRate, channelCount, formatChanged)
         configureCrossfeed(crossfeedLevel, sampleRate, channelCount, formatChanged)
 
-        if (passthrough || !enabled || sampleRate <= 0 || channelCount <= 0) {
+        if (passthrough || !enabled || strength == 0f || sampleRate <= 0 || channelCount <= 0) {
             activeSections = emptyArray()
             activePreampGain = 1.0
             state1 = emptyArray()
@@ -277,12 +287,21 @@ class GraphicEqualizerAudioProcessor : BaseAudioProcessor(), RuntimeAudioProcess
                 ParametricChannel.Right -> if (channelCount >= 2) 2 else 0
             }
             if (mask == 0) continue
-            ParametricEq.design(band, sampleRate).forEach { sections += Section(it, mask) }
+            ParametricEq.designAtStrength(band, sampleRate, strength).forEach { sections += Section(it, mask) }
         }
 
         val previousCount = activeSections.size
         activeSections = sections.toTypedArray()
-        activePreampGain = 10.0.pow(preampDb / 20.0)
+        if (headroomBands != bands || headroomSampleRate != sampleRate ||
+            headroomStrength != strength || headroomPreampDb != preampDb
+        ) {
+            compensatedPreampDb = ParametricEq.preampAtStrength(bands, preampDb, strength, sampleRate)
+            headroomBands = bands
+            headroomSampleRate = sampleRate
+            headroomStrength = strength
+            headroomPreampDb = preampDb
+        }
+        activePreampGain = 10.0.pow(compensatedPreampDb / 20.0)
         // 结构没变时保留滤波器状态，拖动参数时不会有爆音
         if (formatChanged || previousCount != activeSections.size || state1.firstOrNull()?.size != channelCount) {
             state1 = Array(activeSections.size) { DoubleArray(channelCount) }

@@ -955,7 +955,10 @@ fun EqualizerPanel(
         ModuleCard(
             title = appString(R.string.ui_equalizer),
             enabled = eqEnabled,
-            onEnabledChange = { onSettingsChanged(settings.copy(enabled = it, presetName = "自定义")) },
+            onEnabledChange = {
+                abBypassed = false
+                onSettingsChanged(settings.copy(enabled = it))
+            },
             expanded = settings.equalizerExpanded,
             onExpandedChange = { onSettingsChanged(settings.copy(equalizerExpanded = it)) },
             onReset = {
@@ -965,6 +968,7 @@ fun EqualizerPanel(
                         bandLevels = List(10) { 0 },
                         parametricBands = emptyList(),
                         eqPreampDb = 0f,
+                        eqPresetStrengthPercent = 100,
                         presetName = "默认"
                     )
                 )
@@ -1077,6 +1081,19 @@ fun EqualizerPanel(
                     }
                 }
             }
+
+            val strength = settings.eqPresetStrengthPercent
+            Text(
+                appString(R.string.eq_preset_strength_value, strength),
+                style = MaterialTheme.typography.labelLarge
+            )
+            Slider(
+                value = strength.toFloat(),
+                onValueChange = { onSettingsChanged(settings.copy(eqPresetStrengthPercent = it.roundToInt())) },
+                valueRange = 0f..150f,
+                enabled = eqEnabled,
+                colors = sliderColors
+            )
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(appString(R.string.peq_title), style = MaterialTheme.typography.labelMedium, color = colorScheme.primary)

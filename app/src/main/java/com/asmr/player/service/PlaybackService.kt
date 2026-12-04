@@ -61,6 +61,9 @@ import com.asmr.player.playback.FadingPlayer
 import com.asmr.player.playback.AppVolumeBoostController
 import com.asmr.player.playback.GraphicEqualizerAudioProcessor
 import com.asmr.player.data.settings.effectiveParametricBands
+import com.asmr.player.playback.PlaybackInterruptionReason
+import com.asmr.player.playback.PlaybackInterruptionStore
+import com.asmr.player.playback.interruptionReasonForAutomaticPause
 import com.asmr.player.playback.PlaybackMediaCache
 import com.asmr.player.playback.PlaybackArtworkResolver
 import com.asmr.player.playback.PlaybackConnectionLifecycle
@@ -211,6 +214,9 @@ class PlaybackService : MediaSessionService() {
 
     @Inject
     lateinit var audioEffectController: AudioEffectController
+
+    @Inject
+    lateinit var interruptions: PlaybackInterruptionStore
 
     @Inject
     lateinit var lyricsLoader: LyricsLoader
@@ -527,8 +533,17 @@ class PlaybackService : MediaSessionService() {
                 }
             }
 
+            override fun onPlaybackSuppressionReasonChanged(playbackSuppressionReason: Int) {
+                if (exoPlayer.playWhenReady &&
+                    playbackSuppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS
+                ) {
+                    interruptions.record(PlaybackInterruptionReason.AudioFocus)
+                }
+            }
+
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
                 if (!playWhenReady) {
+                    interruptionReasonForAutomaticPause(reason)?.let(interruptions::record)
                     playbackLoadControl.clearRecovery()
                     networkRestartJob?.cancel()
                     cancelPlaybackRecovery(resetPolicy = true)
@@ -707,6 +722,9 @@ class PlaybackService : MediaSessionService() {
                             delay(300L)
                         }
                         withContext(Dispatchers.Main.immediate) {
+                            if (exoPlayer.playWhenReady && exoPlayer.playbackState != Player.STATE_ENDED) {
+                                interruptions.record(PlaybackInterruptionReason.SleepTimer)
+                            }
                             exoPlayer.pause()
                         }
                         settingsRepository.clearSleepTimer()
@@ -914,6 +932,7 @@ class PlaybackService : MediaSessionService() {
             )
         }
         hasAudioFocus = result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        if (!hasAudioFocus) interruptions.record(PlaybackInterruptionReason.AudioFocus)
         return hasAudioFocus
     }
 
@@ -939,6 +958,7 @@ class PlaybackService : MediaSessionService() {
         autoPausedByAudioFocusLoss = resumeWhenFocusReturns
         Log.d("PlaybackService", "Auto pause due to audio focus loss")
         serviceScope.launch(Dispatchers.Main.immediate) {
+            interruptions.record(PlaybackInterruptionReason.AudioFocus)
             sessionPlayer.pause()
         }
     }
@@ -1000,12 +1020,14 @@ class PlaybackService : MediaSessionService() {
                 httpStatusCode = error.findHttpStatusCode()
             )
         ) {
+            interruptions.record(PlaybackInterruptionReason.Unknown)
             return
         }
 
         val mediaKey = "$mediaItemIndex:${item.mediaId}:$uri"
         val attempt = playbackRecoveryPolicy.nextAttempt(mediaKey)
         if (attempt == null) {
+            interruptions.record(PlaybackInterruptionReason.NetworkRecoveryFailed)
             Log.e(
                 "PlaybackService",
                 "Playback recovery exhausted for mediaId=${item.mediaId} error=${error.errorCodeName}"
@@ -1195,6 +1217,7 @@ class PlaybackService : MediaSessionService() {
                             val parametricBands = if (args.containsKey("parametricBands")) {
                                 com.asmr.player.data.settings.ParametricEq.decode(args.getString("parametricBands"))
                             } else prev.parametricBands
+                            val strength = args.getInt("eqPresetStrengthPercent", prev.eqPresetStrengthPercent).coerceIn(0, 150)
                             val eqPreampDb = if (args.containsKey("eqPreampDb")) args.getFloat("eqPreampDb") else prev.eqPreampDb
                             val deEsserAmount = if (args.containsKey("deEsserAmount")) args.getFloat("deEsserAmount") else prev.deEsserAmount
                             val crossfeedLevel = if (args.containsKey("crossfeedLevel")) args.getInt("crossfeedLevel") else prev.crossfeedLevel
@@ -1225,6 +1248,7 @@ class PlaybackService : MediaSessionService() {
                                 bandLevels = levels,
                                 parametricBands = parametricBands,
                                 eqPreampDb = eqPreampDb,
+                                eqPresetStrengthPercent = strength,
                                 deEsserAmount = deEsserAmount,
                                 crossfeedLevel = crossfeedLevel,
                                 virtualizerStrength = virt,
@@ -1470,7 +1494,8 @@ class PlaybackService : MediaSessionService() {
                 graphicEqualizerAudioProcessor.setEnabled(settings.enabled)
                 graphicEqualizerAudioProcessor.setParametric(
                     settings.effectiveParametricBands(),
-                    settings.eqPreampDb
+                    settings.eqPreampDb,
+                    settings.eqPresetStrengthPercent
                 )
                 graphicEqualizerAudioProcessor.setDeEsser(settings.deEsserAmount)
                 graphicEqualizerAudioProcessor.setCrossfeed(settings.crossfeedLevel)

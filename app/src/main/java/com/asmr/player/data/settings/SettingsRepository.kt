@@ -194,6 +194,7 @@ class SettingsRepository private constructor(
             bandLevels = levels,
             parametricBands = ParametricEq.decode(prefs[SettingsKeys.EQ_PARAMETRIC_BANDS]),
             eqPreampDb = prefs[SettingsKeys.EQ_PREAMP_DB] ?: 0f,
+            eqPresetStrengthPercent = (prefs[SettingsKeys.EQ_PRESET_STRENGTH] ?: 100).coerceIn(0, 150),
             deEsserAmount = prefs[SettingsKeys.FX_DE_ESSER_AMOUNT] ?: 0f,
             crossfeedLevel = prefs[SettingsKeys.FX_CROSSFEED_LEVEL] ?: 0,
             virtualizerStrength = virt,
@@ -416,6 +417,7 @@ class SettingsRepository private constructor(
                 }
                 prefs[SettingsKeys.EQ_PARAMETRIC_BANDS] = ParametricEq.encode(settings.parametricBands)
                 prefs[SettingsKeys.EQ_PREAMP_DB] = settings.eqPreampDb
+                prefs[SettingsKeys.EQ_PRESET_STRENGTH] = settings.eqPresetStrengthPercent.coerceIn(0, 150)
                 prefs[SettingsKeys.FX_DE_ESSER_AMOUNT] = settings.deEsserAmount
                 prefs[SettingsKeys.FX_CROSSFEED_LEVEL] = settings.crossfeedLevel
                 prefs[SettingsKeys.EQ_VIRTUALIZER_STRENGTH] = settings.virtualizerStrength

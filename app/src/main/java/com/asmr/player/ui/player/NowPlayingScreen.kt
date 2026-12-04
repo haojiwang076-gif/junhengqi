@@ -1357,6 +1357,7 @@ internal fun NowPlayingScreen(
         accentColor = playerAccentColor,
         colorScheme = playerContentColors
     )
+    var showInterruption by rememberSaveable { mutableStateOf(false) }
     var tabletQueueExpanded by rememberSaveable { mutableStateOf(true) }
     var tabletQueueInteractionTick by remember { mutableIntStateOf(0) }
     var landscapeArtistBottom by remember { mutableFloatStateOf(Float.NaN) }
@@ -1586,6 +1587,7 @@ internal fun NowPlayingScreen(
                 onNavigateUp = handleNavigateUp,
                 onShowSleepTimer = onShowSleepTimer,
                 onShowQueue = onShowQueue,
+                onShowInterruption = { showInterruption = true },
                 onManualBindLyrics = if (surfaceMode == NowPlayingSurfaceMode.LYRICS) openManualLyricsAction else null,
                 navigationEnabled = !pendingRouteExit,
                 showTitle = showSharedHeaderTitle,
@@ -2706,6 +2708,11 @@ internal fun NowPlayingScreen(
             } else {
                 timeEditTarget = null
             }
+        }
+
+        if (showInterruption) {
+            val latest by viewModel.lastPlaybackInterruption.collectAsStateWithLifecycle()
+            PlaybackInterruptionDialog(latest, onDismiss = { showInterruption = false })
         }
 
         if (showEqualizer) {

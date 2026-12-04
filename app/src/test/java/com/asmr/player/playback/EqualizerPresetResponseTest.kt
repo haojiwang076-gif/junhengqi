@@ -51,6 +51,36 @@ class EqualizerPresetResponseTest {
         assertTrue("Crisp tapping relative to default: ${crisp - flat}", crisp - flat < -10)
     }
 
+    @Test
+    fun strengthChangesTheFrequencyBalanceAndZeroBypassesEq() {
+        val processor = GraphicEqualizerAudioProcessor()
+        processor.configure(AudioFormat(48_000, 1, C.ENCODING_PCM_FLOAT))
+        processor.flush()
+        processor.setEnabled(true)
+        val preset = EqualizerPresets.DefaultPresets.single { "(Bass Boost)" in it.name }
+        fun balance(strength: Int): Double {
+            processor.setParametric(preset.parametricBands(), preset.preampDb ?: 0f, strength)
+            return toneLevel(processor, 100) - toneLevel(processor, 6000)
+        }
+
+        assertTrue(kotlin.math.abs(balance(0)) < 0.1)
+        val original = balance(100)
+        assertTrue(balance(50) < original - 3)
+        assertTrue(balance(150) > original + 3)
+        assertTrue(toneLevel(processor, 60) < -16.9)
+    }
+
+    @Test
+    fun cutFilterFadesInBelowFullStrength() {
+        val preset = EqualizerPresets.DefaultPresets.single { "(De-rumble)" in it.name }
+        val band = preset.parametricBands().single()
+        fun response(strength: Float) = ParametricEq.designAtStrength(band, 48_000, strength)
+            .sumOf { it.magnitudeDb(30.0, 48_000.0) }
+
+        assertTrue(response(0.1f) > response(0.5f))
+        assertTrue(response(0.5f) > response(1f))
+    }
+
     private fun toneLevel(processor: GraphicEqualizerAudioProcessor, hz: Int): Double {
         val samples = 9600
         val buffer = ByteBuffer.allocateDirect(samples * 4).order(ByteOrder.nativeOrder())

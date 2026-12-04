@@ -57,6 +57,7 @@ internal fun PlayerSurfaceHeader(
     onNavigateUp: () -> Unit,
     onShowSleepTimer: () -> Unit,
     onShowQueue: () -> Unit,
+    onShowInterruption: () -> Unit,
     onManualBindLyrics: (() -> Unit)? = null,
     navigationEnabled: Boolean,
     showTitle: Boolean = true,
@@ -64,6 +65,7 @@ internal fun PlayerSurfaceHeader(
     modifier: Modifier = Modifier
 ) {
     val colorScheme = AsmrTheme.colorScheme
+    var menuExpanded by remember { mutableStateOf(false) }
     val headerShadow = remember(colorScheme.isDark) {
         if (colorScheme.isDark) {
             Shadow(color = Color.Black.copy(alpha = 0.5f), offset = Offset(0f, 2f), blurRadius = 4f)
@@ -135,6 +137,20 @@ internal fun PlayerSurfaceHeader(
                     modifier = Modifier.size(if (isLandscape) 22.dp else 24.dp),
                     tint = colorScheme.onSurface
                 )
+            }
+            Box {
+                IconButton(onClick = { menuExpanded = true }) {
+                    Icon(Icons.Rounded.MoreVert, contentDescription = appString(R.string.playback_more))
+                }
+                DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                    DropdownMenuItem(
+                        text = { Text(appString(R.string.playback_interruption_title)) },
+                        onClick = {
+                            menuExpanded = false
+                            onShowInterruption()
+                        }
+                    )
+                }
             }
         }
         }

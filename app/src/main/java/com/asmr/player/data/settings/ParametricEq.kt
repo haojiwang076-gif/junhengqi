@@ -172,6 +172,44 @@ object ParametricEq {
         }
     }
 
+    internal fun designAtStrength(band: ParametricEqBand, sampleRate: Int, strength: Float): List<Biquad> {
+        if (strength == 0f) return emptyList()
+        if (band.filterType.usesGain) return design(band.copy(gainDb = band.gainDb * strength), sampleRate)
+        val filters = design(band, sampleRate)
+        if (strength >= 1f) return filters
+        // Interpolate each stage's output with dry signal while retaining its poles.
+        val dry = 1.0 - strength
+        return filters.map { filter ->
+            filter.copy(
+                b0 = dry + strength * filter.b0,
+                b1 = dry * filter.a1 + strength * filter.b1,
+                b2 = dry * filter.a2 + strength * filter.b2
+            )
+        }
+    }
+
+    internal fun preampAtStrength(
+        bands: List<ParametricEqBand>,
+        preampDb: Float,
+        strength: Float,
+        sampleRate: Int
+    ): Float {
+        if (strength == 0f) return 0f
+        if (strength == 1f) return preampDb
+        var peak = 0.0
+        val topFrequency = minOf(20_000.0, sampleRate * 0.49)
+        for (channel in listOf(ParametricChannel.Left, ParametricChannel.Right)) {
+            val filters = bands.filter {
+                it.enabled && (it.channelTarget == ParametricChannel.Both || it.channelTarget == channel)
+            }.flatMap { designAtStrength(it, sampleRate, strength) }
+            for (step in 0..240) {
+                val frequency = 20 * (topFrequency / 20).pow(step / 240.0)
+                peak = max(peak, filters.sumOf { it.magnitudeDb(frequency, sampleRate.toDouble()) })
+            }
+        }
+        return minOf(preampDb * strength, -peak.toFloat())
+    }
+
     /** 整体频响（dB），包括前级增益；只算左声道或作用于两个声道的频段时 channel 传 Left。 */
     fun responseDb(
         bands: List<ParametricEqBand>,
