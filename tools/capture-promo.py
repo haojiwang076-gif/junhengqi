@@ -1,0 +1,75 @@
+from pathlib import Path
+import re
+import subprocess as sp
+import time
+import xml.etree.ElementTree as ET
+
+out = Path('captures')
+out.mkdir(exist_ok=True)
+app = 'com.asmr.player.asmreq'
+
+def adb(*args, timeout=40):
+    return sp.check_output(['adb',*args], timeout=timeout)
+
+def sh(cmd):
+    return adb('shell', cmd).decode(errors='replace')
+
+def shot(name):
+    (out/(name+'.png')).write_bytes(adb('exec-out','screencap','-p'))
+
+def dump():
+    sh('uiautomator dump /sdcard/window.xml')
+    data = adb('exec-out','cat','/sdcard/window.xml')
+    (out/'last-window.xml').write_bytes(data)
+    return ET.fromstring(data)
+
+def tap(*names, partial=False, required=True):
+    for attempt in range(5 if required else 1):
+        root = dump()
+        for n in root.iter('node'):
+            vals = (n.get('text',''),n.get('content-desc',''))
+            match = any(name in val if partial else name == val for name in names for val in vals)
+            if match:
+                l,t,r,b = map(int,re.findall(r'\d+',n.get('bounds')))
+                sh(f'input tap {(l+r)//2} {(t+b)//2}')
+                time.sleep(1.2)
+                print('Opened',vals,flush=True)
+                return True
+        time.sleep(2)
+    if required:
+        raise RuntimeError(f'Could not find {names}')
+
+def ready_shot(name,delay=2):
+    time.sleep(delay)
+    shot(name)
+
+try:
+    adb('install','--no-incremental','tidelilt.apk',timeout=90)
+    sh('wm size 720x1560; wm density 300; settings put system accelerometer_rotation 0; settings put system user_rotation 0; cmd uimode night yes')
+    sh(f'cmd locale set-app-locales {app} --user 0 --locales zh-CN')
+    sh('settings put global sysui_demo_allowed 1; am broadcast -a com.android.systemui.demo -e command enter; am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941; am broadcast -a com.android.systemui.demo -e command notifications -e visible false')
+    sh(f'mkdir -p /sdcard/Android/data/{app}/files/albums')
+    adb('push','tools/promo-demo/雨夜电台',f'/sdcard/Android/data/{app}/files/albums/',timeout=60)
+    sh(f'input keyevent 224; wm dismiss-keyguard; am start -n {app}/com.asmr.player.MainActivity')
+    time.sleep(9)
+    tap('允许','Allow',required=False)
+    tap('跳过','Skip','稍后','知道了','Got it',required=False)
+    ready_shot('01-home')
+    tap('本地库','Local Library','Local library')
+    time.sleep(5)
+    ready_shot('02-library')
+    tap('雨夜电台',partial=True)
+    ready_shot('03-album')
+    tap('01 雨落窗边',partial=True)
+    time.sleep(4)
+    # Album playback starts in the mini player. Open its title to show the full player.
+    tap('01 雨落窗边',partial=True,required=False)
+    ready_shot('04-player')
+    tap('选择字幕','Choose subtitles',required=False)
+    ready_shot('05-subtitle-sources')
+    sh('input keyevent 4')
+    tap('音效面板','音效器','Sound effects panel','Sound Effects Panel',partial=True,required=False)
+    ready_shot('06-effects')
+except Exception:
+    shot('error')
+    raise
