@@ -48,8 +48,13 @@ try:
     sh('wm size 720x1560; wm density 300; settings put system accelerometer_rotation 0; settings put system user_rotation 0; cmd uimode night yes')
     sh(f'cmd locale set-app-locales {app} --user 0 --locales zh-CN')
     sh('settings put global sysui_demo_allowed 1; am broadcast -a com.android.systemui.demo -e command enter; am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941; am broadcast -a com.android.systemui.demo -e command notifications -e visible false')
-    sh(f'mkdir -p /sdcard/Android/data/{app}/files/albums')
-    adb('push','tools/promo-demo/雨夜电台',f'/sdcard/Android/data/{app}/files/albums/',timeout=60)
+    print(adb('root').decode(),flush=True)
+    adb('wait-for-device')
+    app_albums = f'/data/media/0/Android/data/{app}/files/albums'
+    sh(f'mkdir -p {app_albums}')
+    adb('push', 'tools/promo-demo/雨夜电台', app_albums+'/', timeout=60)
+    sh(f'chown -R media_rw:media_rw {app_albums}; chmod -R a+rX {app_albums}')
+
     sh(f'input keyevent 224; wm dismiss-keyguard; am start -n {app}/com.asmr.player.MainActivity')
     time.sleep(9)
     tap('允许','Allow',required=False)
