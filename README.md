@@ -18,6 +18,24 @@
 
 ---
 
+## 汐听界面截图
+
+截图来自在 Android 14 模拟器中运行的汐听 1.5.10 发布版。库中展示的是「雨夜电台」演示音频和字幕。
+
+| 主页 | 播放页 | 同步字幕 |
+| :---: | :---: | :---: |
+| <img src="example_screen/tidelilt-home.png" width="240" alt="汐听主页，显示本地库和社区音频上传入口" /> | <img src="example_screen/tidelilt-player.png" width="240" alt="汐听播放页，显示音频格式、当前字幕和玻璃播放控件" /> | <img src="example_screen/tidelilt-lyrics.png" width="240" alt="汐听全屏字幕页，高亮当前字幕" /> |
+
+| 本地库 | 作品详情 | 音效面板 |
+| :---: | :---: | :---: |
+| <img src="example_screen/tidelilt-library.png" width="240" alt="汐听本地库里的雨夜电台" /> | <img src="example_screen/tidelilt-album.png" width="240" alt="汐听作品详情和本地音轨列表" /> | <img src="example_screen/tidelilt-effects.png" width="240" alt="汐听玻璃音效面板中的响度均衡和场景效果" /> |
+
+| 平板横屏字幕 |
+| :---: |
+| <img src="example_screen/tidelilt-tablet-lyrics.png" width="640" alt="汐听平板横屏布局下的同步字幕页" /> |
+
+---
+
 ## Features
 
 - 基于 Media3 (ExoPlayer) 的高保真音频播放
@@ -44,26 +62,6 @@
 ## Downloads
 
 [下载汐听 Android APK](https://github.com/haojiwang076-gif/junhengqi/releases/download/eara-asmr-eq-latest/EaraAsmrPlayer-ASMR-EQ.apk) · [版本记录](CHANGELOG-ASMR-EQ.md)
-
----
-
-## Sample Screens
-
-### 手机界面
-
-| 在线作品列表 | 专辑详情 | 沉浸式播放主页 | ASMR 收听面板 |
-|:---:|:---:|:---:|:---:|
-| <img src="example_screen/作品列表.png" width="80%" alt="在线作品列表" /> | <img src="example_screen/专辑详情.png" width="80%" alt="专辑详情" /> | <img src="example_screen/播放主页.png" width="80%" alt="沉浸式播放主页" /> | <img src="example_screen/收听面板.png" width="80%" alt="ASMR 收听面板" /> |
-
-| 手机横屏播放 |
-|:---:|
-| <img src="example_screen/播放主页-手机横屏适配.png" width="50%" alt="手机横屏播放" /> |
-
-### 平板适配
-
-| 平板本地库 | 平板专辑详情 | 平板播放主页 |
-|:---:|:---:|:---:|
-| <img src="example_screen/本地库-平板适配.png" width="100%" alt="平板本地库" /> | <img src="example_screen/专辑详情-平板适配.png" width="100%" alt="平板专辑详情" /> | <img src="example_screen/播放主页-平板适配.png" width="100%" alt="平板播放主页" /> |
 
 ---
 
