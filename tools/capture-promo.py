@@ -42,6 +42,8 @@ def tap(*names, partial=False, required=True):
 def ready_shot(name,delay=2):
     time.sleep(delay)
     shot(name)
+    dump()
+    (out/(name+'.xml')).write_bytes((out/'last-window.xml').read_bytes())
 
 try:
     adb('install','--no-incremental','tidelilt.apk',timeout=90)
@@ -59,8 +61,9 @@ try:
     time.sleep(9)
     tap('允许','Allow',required=False)
     tap('跳过','Skip','稍后','知道了','Got it',required=False)
+    tap('首页','主页','Home')
     ready_shot('01-home')
-    tap('本地库','Local Library','Local library')
+    tap('本地库','Local Library','Local library','Library')
     time.sleep(7)
     ready_shot('02-library')
     tap('雨夜电台',partial=True)
@@ -68,11 +71,13 @@ try:
     tap('01 雨落窗边',partial=True)
     time.sleep(4)
     # Album playback starts in the mini player. Open its title to show the full player.
-    tap('01 雨落窗边',partial=True,required=False)
+    if not tap('Expand player','Open player','展开播放器','打开播放器',required=False):
+        sh('input tap 250 1310')
     ready_shot('04-player')
-    tap('选择字幕','Choose subtitles',required=False)
-    ready_shot('05-subtitle-sources')
-    sh('input keyevent 4')
+    if tap('选择字幕','Choose subtitles',required=False):
+        ready_shot('05-subtitle-sources')
+        sh('input keyevent 4')
+
     tap('音效面板','音效器','Sound effects panel','Sound Effects Panel',partial=True,required=False)
     ready_shot('06-effects')
 except Exception:
