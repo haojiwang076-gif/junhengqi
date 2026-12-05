@@ -82,6 +82,8 @@ try:
     ready_shot('04-mini-player',5)
     # The compact mini player is the circular artwork at the right of the bottom bar.
     sh('input tap 631 1414')
+    time.sleep(2)
+    sh('input tap 339 1410')
     ready_shot('05-player',4)
     tap('Choose subtitles','选择字幕')
     ready_shot('06-subtitle-sources')
