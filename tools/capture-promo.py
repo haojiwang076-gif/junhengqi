@@ -69,17 +69,24 @@ try:
     tap('雨夜电台',partial=True)
     ready_shot('03-album')
     tap('01 雨落窗边',partial=True)
-    time.sleep(4)
-    # Album playback starts in the mini player. Open its title to show the full player.
-    if not tap('Expand player','Open player','展开播放器','打开播放器',required=False):
-        sh('input tap 250 1310')
-    ready_shot('04-player')
-    if tap('选择字幕','Choose subtitles',required=False):
-        ready_shot('05-subtitle-sources')
+    ready_shot('04-mini-player',5)
+    # The compact mini player is the circular artwork at the right of the bottom bar.
+    sh('input tap 631 1414')
+    ready_shot('05-player',4)
+    tap('Choose subtitles','选择字幕')
+    ready_shot('06-subtitle-sources')
+    sh('input keyevent 4')
+    time.sleep(2)
+    if tap('音效面板','音效器','Sound effects panel','Sound Effects Panel',partial=True,required=False):
+        ready_shot('07-effects')
         sh('input keyevent 4')
-
-    tap('音效面板','音效器','Sound effects panel','Sound Effects Panel',partial=True,required=False)
-    ready_shot('06-effects')
+        time.sleep(2)
+    if tap('欢迎来到雨夜电台','把音量调到舒服的位置','听雨落在窗沿上','远处的声音慢慢安静下来','在这里停一停','让这一刻再长一点',partial=True,required=False):
+        ready_shot('08-lyrics')
+    sh('settings put system user_rotation 1')
+    ready_shot('09-phone-landscape',4)
+    sh('wm size 800x1200; wm density 160')
+    ready_shot('10-tablet-landscape',5)
 except Exception:
     shot('error')
     raise
