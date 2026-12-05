@@ -57,7 +57,7 @@ def ready_shot(name,delay=2):
 
 try:
     adb('install','--no-incremental','tidelilt.apk',timeout=90)
-    sh('settings put global hide_error_dialogs 1; settings put global anr_show_background 0; wm size 720x1560; wm density 300; settings put system accelerometer_rotation 0; settings put system user_rotation 0; cmd uimode night yes')
+    sh('settings put secure immersive_mode_confirmations confirmed; settings put global hide_error_dialogs 1; settings put global anr_show_background 0; wm size 720x1560; wm density 300; settings put system accelerometer_rotation 0; settings put system user_rotation 0; cmd uimode night yes')
     sh(f'cmd locale set-app-locales {app} --user 0 --locales zh-CN')
     sh('settings put global sysui_demo_allowed 1; am broadcast -a com.android.systemui.demo -e command enter; am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941; am broadcast -a com.android.systemui.demo -e command notifications -e visible false')
     print(adb('root').decode(),flush=True)
@@ -84,8 +84,10 @@ try:
     sh('input tap 631 1414')
     time.sleep(2)
     sh('input tap 339 1410')
+    time.sleep(3)
+    tap('Got it','知道了',required=False)
     ready_shot('05-player',4)
-    tap('Choose subtitles','选择字幕')
+    tap('Choose subtitles','选择字幕',required=False)
     ready_shot('06-subtitle-sources')
     sh('input keyevent 4')
     time.sleep(2)
