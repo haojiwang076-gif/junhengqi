@@ -26,6 +26,16 @@ def dump():
 def tap(*names, partial=False, required=True):
     for attempt in range(5 if required else 1):
         root = dump()
+        for dialog in root.iter('node'):
+            if dialog.get('text') not in ('Close app', '关闭应用'):
+                continue
+            if dialog.get('package') != 'android':
+                continue
+            l,t,r,b = map(int, re.findall(r'\d+', dialog.get('bounds')))
+            sh(f'input tap {(l+r)//2} {(t+b)//2}')
+            time.sleep(1.5)
+            root = dump()
+            break
         for n in root.iter('node'):
             vals = (n.get('text',''),n.get('content-desc',''))
             match = any(name in val if partial else name == val for name in names for val in vals)
@@ -47,7 +57,7 @@ def ready_shot(name,delay=2):
 
 try:
     adb('install','--no-incremental','tidelilt.apk',timeout=90)
-    sh('wm size 720x1560; wm density 300; settings put system accelerometer_rotation 0; settings put system user_rotation 0; cmd uimode night yes')
+    sh('settings put global hide_error_dialogs 1; settings put global anr_show_background 0; wm size 720x1560; wm density 300; settings put system accelerometer_rotation 0; settings put system user_rotation 0; cmd uimode night yes')
     sh(f'cmd locale set-app-locales {app} --user 0 --locales zh-CN')
     sh('settings put global sysui_demo_allowed 1; am broadcast -a com.android.systemui.demo -e command enter; am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941; am broadcast -a com.android.systemui.demo -e command notifications -e visible false')
     print(adb('root').decode(),flush=True)
@@ -58,7 +68,7 @@ try:
     sh(f'chown -R media_rw:media_rw {app_albums}; chmod -R a+rX {app_albums}')
 
     sh(f'input keyevent 224; wm dismiss-keyguard; am start -n {app}/com.asmr.player.MainActivity')
-    time.sleep(9)
+    time.sleep(13)
     tap('允许','Allow',required=False)
     tap('跳过','Skip','稍后','知道了','Got it',required=False)
     tap('首页','主页','Home')
