@@ -56,7 +56,7 @@ try:
     tap('跳过','Skip','稍后','知道了','Got it',required=False)
     ready_shot('01-home')
     tap('本地库','Local Library','Local library')
-    time.sleep(5)
+    time.sleep(7)
     ready_shot('02-library')
     tap('雨夜电台',partial=True)
     ready_shot('03-album')
